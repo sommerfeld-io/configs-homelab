@@ -55,7 +55,9 @@
     # ({ launch = "firefox" }) instead of going through omarchy-launch-browser, and
     # screen locking uses the omarchy-system-lock binary directly (the same command
     # SUPER+CTRL+L already runs by default), not the interactive `omarchy system lock`
-    # CLI wrapper.
+    # CLI wrapper. The workspace layout toggle that SUPER+L runs by default
+    # (omarchy-hyprland-workspace-layout-toggle) moves to SUPER+ALT+T, which Omarchy
+    # leaves unbound, so it stays reachable.
     - name: Omarchy Customizations  ----  Keybindings  ----  Arch  ----  Rebind SUPER+SHIFT shortcuts (Firefox, web apps, Sublime, lock)
       ansible.builtin.blockinfile:
         dest: "/home/{{ default_user }}/.config/hypr/bindings.lua"
@@ -95,4 +97,5 @@
           o.bind("SUPER + SHIFT + W", "WhatsApp", { webapp = "https://web.whatsapp.com", focus = true })
           o.bind("SUPER + SHIFT + X", "ChatGPT", { webapp = "https://chatgpt.com", focus = true })
           o.bind("SUPER + L", "Lock screen", "omarchy-system-lock")
+          o.bind("SUPER + ALT + T", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
       when: customizations_keybindings_bindings_file.stat.exists
