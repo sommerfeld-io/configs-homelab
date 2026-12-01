@@ -1,0 +1,45 @@
+---
+# Repairs /etc/pacman.conf on Arch workstations before any package task runs.
+#
+# Older versions of the Sublime Text task (roles/ansible-roles-collection/packages,
+# desktop/21-sublime.yml) added the repo with blockinfile. On a host whose pacman.conf already
+# had an ini_file-managed [sublime-text] section, that left the repo in the file twice, and every
+# pacman call failed with "could not register 'sublime-text' database (database already
+# registered)" - which breaks the package tasks in this playbook and the Omarchy update.
+#
+# This deletes the marked block, but only when it holds exactly the Sublime repo. It does not
+# delete everything between the markers: Omarchy migration 1791403252 can move [core], [extra]
+# and [multilib] between them, and deleting that range would remove the Arch repositories.
+- name: Fix  ----  pacman.conf  ----  Repair Arch package configuration
+  when: ansible_facts['os_family'] == "Archlinux"
+  block:
+
+    - name: Fix  ----  pacman.conf  ----  Remove legacy Sublime Text blockinfile block
+      ansible.builtin.replace:
+        path: /etc/pacman.conf
+        regexp: '^# BEGIN ANSIBLE MANAGED BLOCK - Sublime Text\n\[sublime-text\]\nServer = https://download\.sublimetext\.com/arch/stable/x86_64\n# END ANSIBLE MANAGED BLOCK - Sublime Text\n?'
+        replace: ''
+
+    - name: Fix  ----  pacman.conf  ----  Read pacman.conf
+      ansible.builtin.slurp:
+        src: /etc/pacman.conf
+      register: fix_pacman_conf_content
+
+    # Stops before any package task when the Arch repositories are gone (the state the old
+    # blockinfile task left behind after the Omarchy reordering) or a repo is listed twice.
+    # Ansible cannot restore the Arch repos safely on its own, so the fix is left to the operator.
+    - name: Fix  ----  pacman.conf  ----  Check repositories
+      vars:
+        fix_pacman_conf_sections: "{{ fix_pacman_conf_content.content | b64decode | regex_findall('(?m)^\\[([^\\]]+)\\]') }}"
+      ansible.builtin.assert:
+        that:
+          - "'core' in fix_pacman_conf_sections"
+          - "'extra' in fix_pacman_conf_sections"
+          - "'multilib' in fix_pacman_conf_sections"
+          - fix_pacman_conf_sections | length == fix_pacman_conf_sections | unique | length
+        fail_msg: >-
+          /etc/pacman.conf on {{ inventory_hostname }} lists the repositories
+          {{ fix_pacman_conf_sections }}: [core], [extra] or [multilib] is missing, or a repository
+          is listed twice. Compare it with /usr/share/omarchy/default/pacman/pacman-stable.conf
+          and fix it by hand before running this playbook again.
+        quiet: true

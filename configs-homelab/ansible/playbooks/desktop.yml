@@ -13,6 +13,8 @@
     - ../vars/grafana-vault.yml
   tasks:
     - ansible.builtin.include_tasks:
+        file: ../tasks/fix-pacman-conf.yml
+    - ansible.builtin.include_tasks:
         file: ../tasks/uninstall-clamav.yml
     - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/hardening
