@@ -14,7 +14,13 @@
         path: "{{ omarchy_monitor_config_hypr_monitors_file }}"
       register: omarchy_monitor_config_monitors_file
 
-    - name: Omarchy Monitor Config  ----  Arch  ----  Hyprland monitor layout and workspace pinning
+    # No workspace pinning: Omarchy gives every monitor its own workspaces 1-10 (laptop
+    # panel = ids 1-10, next monitor 11-20, ...), and SUPER+<n> maps to the focused
+    # monitor's block. Pinning global ids 1/2/3 to screens broke SUPER+<n> on the
+    # laptop panel (SUPER+1/2 jumped to the external screens). The marker keeps its
+    # old name on purpose: blockinfile then replaces the old block (with the pins) in
+    # place instead of appending a second block.
+    - name: Omarchy Monitor Config  ----  Arch  ----  Hyprland monitor layout
       ansible.builtin.blockinfile:
         path: "{{ omarchy_monitor_config_hypr_monitors_file }}"
         marker: "-- {mark} ANSIBLE MANAGED: monitor layout + workspace pinning"
@@ -28,9 +34,17 @@
           hl.monitor({ output = "desc:Dell Inc. DELL S3422DWG B9BSS63", mode = "preferred", position = "2560x0", scale = 1 })
           hl.monitor({ output = "eDP-1", mode = "preferred", position = "6000x0", scale = 1 })
 
-          -- Pin workspaces to screens: 1 = left, 2 = middle, 3 = right
-          hl.workspace_rule({ workspace = "1", monitor = "desc:Dell Inc. DELL UP2716D KRXTR69IASPL", default = true })
-          hl.workspace_rule({ workspace = "2", monitor = "desc:Dell Inc. DELL S3422DWG B9BSS63", default = true })
-          hl.workspace_rule({ workspace = "3", monitor = "eDP-1", default = true })
+          -- No workspace rules here: Omarchy gives every monitor its own workspaces 1-10.
+      when: omarchy_monitor_config_monitors_file.stat.exists
+      notify: Omarchy Monitor Config  ----  Reload Hyprland
+
+    # Fix for hosts provisioned before the pins were dropped: remove the old pin lines
+    # wherever they ended up in monitors.lua (e.g. copied out of the managed block).
+    - name: Omarchy Monitor Config  ----  Arch  ----  Remove obsolete workspace pinning
+      ansible.builtin.lineinfile:
+        path: "{{ omarchy_monitor_config_hypr_monitors_file }}"
+        regexp: '^\s*(-- Pin workspaces to screens: .*|hl\.workspace_rule\(\{ workspace = "[123]", monitor = "(desc:Dell Inc\. DELL UP2716D KRXTR69IASPL|desc:Dell Inc\. DELL S3422DWG B9BSS63|eDP-1)", default = true \}\))\s*$'
+        state: absent
+        backup: true
       when: omarchy_monitor_config_monitors_file.stat.exists
       notify: Omarchy Monitor Config  ----  Reload Hyprland
