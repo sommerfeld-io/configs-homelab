@@ -68,7 +68,7 @@ services:
     tty: *tty
 
   lint-opentofu:
-    image: ghcr.io/opentofu/opentofu:1.13.10
+    image: ghcr.io/opentofu/opentofu:1.13.11
     volumes: *volumes
     working_dir: *default-workdir
     command: fmt -check -diff -recursive configs-cloud grafana-cloud
