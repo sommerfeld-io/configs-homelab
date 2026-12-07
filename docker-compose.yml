@@ -83,8 +83,13 @@ services:
       - -c
       - |
         set -e
+        # Lines that hold only a Jinja block tag ({% if %}, {% endif %}) are blanked,
+        # so the template validates with every optional block rendered and error
+        # line numbers still match the template.
         for f in configs-homelab/ansible/roles/grafana-cloud/alloy/templates/config.alloy.j2 configs-cloud/digital-ocean/ansible/templates/alloy/config.alloy.j2; do
-          alloy validate "$$f"
+          echo "Validating $$f"
+          sed 's/^{%.*%}$$//' "$$f" > /tmp/config.alloy
+          alloy validate /tmp/config.alloy
         done
     tty: *tty
 

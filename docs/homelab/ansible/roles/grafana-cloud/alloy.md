@@ -2,11 +2,31 @@
 
 This role deploys and configures Grafana Alloy to collect telemetry data and push it to Grafana Cloud. Alloy is installed as a native system service and runs on port `12345`.
 
-Supports Debian (via the official Grafana APT repository, package/service/user `alloy`) and Arch Linux (via the `grafana-alloy` package from the `extra` repo, package/service/user `grafana-alloy`). OS-specific names are resolved automatically at the start of `tasks/main.yml`. On Arch, `/usr/bin/alloy` is symlinked to the `grafana-alloy` binary so the `alloy` command works there too.
+Supports Debian (via the official Grafana APT repository, package/service/user `alloy`) and Arch Linux (service/user `grafana-alloy`, binary from Grafana's GitHub release, see [Arch Linux](#arch-linux)). OS-specific names are resolved automatically at the start of `tasks/main.yml`.
 
 All sensitive credentials are stored in an encrypted Ansible Vault file. The vault file is safe to commit to the repository.
 
-> NOTE: `{{ default_user }}` will need `sudo` rights to run`systemctl start` without a password (a sudoers entry for that command). Otherwise the Cron Job to check and start Alloy if needed will no work.
+A cron job of `default_user` checks every 5 minutes whether the Alloy service is active and starts it with `sudo systemctl start <service>` if not. The role writes `/etc/sudoers.d/alloy-watchdog`, which lets `default_user` run exactly `/usr/bin/systemctl start <service>` (`grafana-alloy` on Arch, `alloy` on Debian) as root without a password; no other command is allowed without a password. Without that file the job fails with `sudo: a password is required`.
+
+## Arch Linux
+
+The `grafana-alloy` package from Arch's `extra` repo is built with a plain `go build`. It lacks the embedded Beyla binary (`make download-beyla` in the Alloy build) and the build tag `promtail_journal_enabled`. With it, `beyla.ebpf.integrations_beyla` stays unhealthy (log: ``failed to load Beyla binary`` with ``embedded Beyla binary unavailable (run `make download-beyla`): open binaries/amd64/beyla: file does not exist``, which fires the `UnhealthyComponents` alert), and every `loki.source.journal` logs `loki.source.journal is not enabled` and ships nothing.
+
+So on Arch the role:
+
+- keeps the `grafana-alloy` package for its user/group, systemd unit, sysusers/tmpfiles entries and `/var/lib/grafana-alloy`,
+- resolves `alloy_version` (default `latest`: the newest stable release from the GitHub API, pre-releases excluded; or a pinned version such as `1.22.0`),
+- downloads `alloy-linux-<arch>.zip` of that release from <https://github.com/grafana/alloy/releases>, checked against the release's `SHA256SUMS`, and extracts it to `/opt/alloy/v<version>/`. It downloads only when that version's binary is not there yet, so a run without a new release downloads nothing. Older `/opt/alloy/v*` directories are removed,
+- installs the binary to `/usr/local/bin/alloy` (pacman never writes there) and restarts Alloy when it changed,
+- symlinks `/usr/bin/alloy` to `/usr/local/bin/alloy`, so the `alloy` command runs the official build,
+- replaces `ExecStart` in the systemd override (`/etc/systemd/system/grafana-alloy.service.d/override.conf`) with the packaged line pointing at `/usr/local/bin/alloy`,
+- sets `RestartSec=5s` in the same override. At boot Alloy exits until DNS resolves the `remotecfg` host; with the default 100 ms, 5 failed starts fell within systemd's 10 s start limit and the unit stayed in `start-limit-hit`.
+
+`alloy --version` of the official build shows `branch: HEAD`, a short revision and `tags: gore2regex,netgo,embedalloyui,promtail_journal_enabled`. The Arch package shows an empty branch, `build user: archlinux` and `tags: unknown`. With `latest`, each run of the role installs a new release once GitHub publishes it. Debian hosts install the apt package; `alloy_version` does not apply there.
+
+## Beyla
+
+`alloy_beyla_enabled` (default `true`) renders `beyla.ebpf "integrations_beyla"` and the components only it feeds: `otelcol.exporter.prometheus "beyla_converter"`, `prometheus.relabel "beyla_metrics"`, `otelcol.exporter.otlp "grafana_cloud_tempo"` and `otelcol.auth.basic "grafana_cloud_tempo"`. Set it to `false` for a host whose Alloy binary has no working Beyla, so the host drops these components instead of reporting an unhealthy one forever.
 
 ## Labels
 
@@ -63,6 +83,8 @@ A relative `alloy_config_template` resolves against this role's `templates/` fol
 | `alloy_environment`             | Optional. Value of the `environment` label, default `homelab`                                   |
 | `alloy_config_template`         | Optional. Template written to `config.alloy`, default `config.alloy.j2` (the fleet template)    |
 | `alloy_fleet_extras`            | Optional. Fleet-only extras, default `true`; `false` removes them (see Environments)            |
+| `alloy_version`                 | Optional. Official Alloy release installed on Arch, default `latest` (see Arch Linux)           |
+| `alloy_beyla_enabled`           | Optional. Render `beyla.ebpf` and its consumers, default `true` (see Beyla)                     |
 
 The following sensitive variables are defined in `configs-homelab/ansible/vars/grafana-vault.yml` (encrypted with Ansible Vault):
 
