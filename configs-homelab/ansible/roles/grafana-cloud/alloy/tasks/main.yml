@@ -382,6 +382,20 @@
 - name: Grafana Cloud  ----  Alloy  ----  Cron
   block:
 
+    # Lets the watchdog below run exactly "systemctl start <service>" as root without a
+    # password, for default_user only. Without it the cron job fails with "sudo: a password
+    # is required" and never starts a failed Alloy.
+    - name: Grafana Cloud  ----  Alloy  ----  Cron  ----  Allow watchdog to start Alloy without a password
+      ansible.builtin.copy:
+        content: |
+          # Managed by Ansible (grafana-cloud/alloy): lets the alloy service watchdog cron start Alloy.
+          {{ default_user }} ALL=(root) NOPASSWD: /usr/bin/systemctl start {{ alloy_service_name }}
+        dest: /etc/sudoers.d/alloy-watchdog
+        owner: root
+        group: root
+        mode: u=r,g=r,o=
+        validate: visudo -cf %s
+
     - name: Grafana Cloud  ----  Alloy  ----  Cron  ----  Add service watchdog
       ansible.builtin.cron:
         name: "alloy service watchdog"

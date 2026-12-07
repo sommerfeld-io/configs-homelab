@@ -6,7 +6,7 @@ Supports Debian (via the official Grafana APT repository, package/service/user `
 
 All sensitive credentials are stored in an encrypted Ansible Vault file. The vault file is safe to commit to the repository.
 
-> NOTE: `{{ default_user }}` will need `sudo` rights to run`systemctl start` without a password (a sudoers entry for that command). Otherwise the Cron Job to check and start Alloy if needed will no work.
+A cron job of `default_user` checks every 5 minutes whether the Alloy service is active and starts it with `sudo systemctl start <service>` if not. The role writes `/etc/sudoers.d/alloy-watchdog`, which lets `default_user` run exactly `/usr/bin/systemctl start <service>` (`grafana-alloy` on Arch, `alloy` on Debian) as root without a password; no other command is allowed without a password. Without that file the job fails with `sudo: a password is required`.
 
 ## Arch Linux
 
