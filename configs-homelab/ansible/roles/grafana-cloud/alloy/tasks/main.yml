@@ -132,59 +132,102 @@
           - unzip
         state: present
 
+    # alloy_version "latest" resolves to the newest stable release (GitHub
+    # excludes pre-releases from /releases/latest). A read-only GET, so it also
+    # runs in check mode.
+    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Look up latest release
+      when: alloy_version == 'latest'
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/grafana/alloy/releases/latest
+        return_content: true
+      register: alloy_latest_release
+      check_mode: false
+
     - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Set release facts
       ansible.builtin.set_fact:
+        alloy_release_version: "{{ (alloy_latest_release.json.tag_name | regex_replace('^v', '')) if alloy_version == 'latest' else alloy_version }}"
         alloy_release_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
-        alloy_release_dir: "/opt/alloy/v{{ alloy_version }}"
 
-    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Create release directory
-      ansible.builtin.file:
-        path: "{{ alloy_release_dir }}"
-        state: directory
-        owner: root
-        group: root
-        mode: u=rwx,g=rx,o=rx
+    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Set release paths
+      ansible.builtin.set_fact:
+        alloy_release_dir: "/opt/alloy/v{{ alloy_release_version }}"
+        alloy_release_url: "https://github.com/grafana/alloy/releases/download/v{{ alloy_release_version }}"
+        alloy_release_asset: "alloy-linux-{{ alloy_release_arch }}"
 
-    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Download official release
-      ansible.builtin.get_url:
-        url: "https://github.com/grafana/alloy/releases/download/v{{ alloy_version }}/alloy-linux-{{ alloy_release_arch }}.zip"
-        dest: "{{ alloy_release_dir }}/alloy-linux-{{ alloy_release_arch }}.zip"
-        checksum: "sha256:https://github.com/grafana/alloy/releases/download/v{{ alloy_version }}/SHA256SUMS"
-        owner: root
-        group: root
-        mode: u=rw,g=r,o=r
-
-    # In check mode the download above does not happen on a first run, so the
-    # zip is missing and the extract and install steps are skipped.
-    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Check downloaded release
+    # Downloads only when this version's binary is not on the host yet, so a run
+    # without a new release downloads nothing.
+    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Check release binary
       ansible.builtin.stat:
-        path: "{{ alloy_release_dir }}/alloy-linux-{{ alloy_release_arch }}.zip"
-      register: alloy_release_zip
-
-    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Extract official release
-      when: alloy_release_zip.stat.exists
-      ansible.builtin.unarchive:
-        src: "{{ alloy_release_dir }}/alloy-linux-{{ alloy_release_arch }}.zip"
-        dest: "{{ alloy_release_dir }}"
-        remote_src: true
-        creates: "{{ alloy_release_dir }}/alloy-linux-{{ alloy_release_arch }}"
-
-    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Check extracted binary
-      ansible.builtin.stat:
-        path: "{{ alloy_release_dir }}/alloy-linux-{{ alloy_release_arch }}"
+        path: "{{ alloy_release_dir }}/{{ alloy_release_asset }}"
         get_checksum: false
       register: alloy_release_binary
+
+    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Download and extract release
+      when: not alloy_release_binary.stat.exists
+      block:
+        - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Create release directory
+          ansible.builtin.file:
+            path: "{{ alloy_release_dir }}"
+            state: directory
+            owner: root
+            group: root
+            mode: u=rwx,g=rx,o=rx
+
+        - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Download release
+          ansible.builtin.get_url:
+            url: "{{ alloy_release_url }}/{{ alloy_release_asset }}.zip"
+            dest: "{{ alloy_release_dir }}/{{ alloy_release_asset }}.zip"
+            checksum: "sha256:{{ alloy_release_url }}/SHA256SUMS"
+            owner: root
+            group: root
+            mode: u=rw,g=r,o=r
+
+        # In check mode nothing was downloaded, so there is nothing to extract.
+        - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Extract release
+          when: not ansible_check_mode
+          ansible.builtin.unarchive:
+            src: "{{ alloy_release_dir }}/{{ alloy_release_asset }}.zip"
+            dest: "{{ alloy_release_dir }}"
+            remote_src: true
+            creates: "{{ alloy_release_dir }}/{{ alloy_release_asset }}"
+
+        - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Remove release zip
+          ansible.builtin.file:
+            path: "{{ alloy_release_dir }}/{{ alloy_release_asset }}.zip"
+            state: absent
+
+        - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Check extracted binary
+          ansible.builtin.stat:
+            path: "{{ alloy_release_dir }}/{{ alloy_release_asset }}"
+            get_checksum: false
+          register: alloy_release_binary
 
     - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Install official binary
       when: alloy_release_binary.stat.exists
       ansible.builtin.copy:
-        src: "{{ alloy_release_dir }}/alloy-linux-{{ alloy_release_arch }}"
+        src: "{{ alloy_release_dir }}/{{ alloy_release_asset }}"
         dest: "{{ alloy_binary_path }}"
         remote_src: true
         owner: root
         group: root
         mode: u=rwx,g=rx,o=rx
       notify: Restart Alloy
+
+    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Find older release directories
+      ansible.builtin.find:
+        paths: /opt/alloy
+        file_type: directory
+        patterns: "v*"
+        excludes: "v{{ alloy_release_version }}"
+      register: alloy_old_releases
+
+    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Remove older release directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ alloy_old_releases.files }}"
+      loop_control:
+        label: "{{ item.path }}"
 
     - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Symlink alloy command to the official binary
       ansible.builtin.file:

@@ -20,11 +20,12 @@ alloy_config_template: config.alloy.j2
 # has them they are removed.
 alloy_fleet_extras: true
 
-# Version of the official Alloy release (GitHub release asset) installed on Arch.
+# Official Alloy release (GitHub release asset) installed on Arch: "latest" for the
+# newest stable release, or a version such as "1.22.0" to pin it.
 # The grafana-alloy package from Arch's extra repo is a plain go build without the
 # embedded Beyla binary and without journal support, so beyla.ebpf fails there.
-# Debian still installs the apt package unpinned; this variable does not apply there.
-alloy_version: "1.20.1"
+# Debian installs the apt package; this variable does not apply there.
+alloy_version: latest
 
 # Renders beyla.ebpf and the components only it feeds (metrics converter, relabel,
 # Tempo exporter and auth). Set to false on a host without a working Beyla binary.

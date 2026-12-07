@@ -15,12 +15,14 @@ The `grafana-alloy` package from Arch's `extra` repo is built with a plain `go b
 So on Arch the role:
 
 - keeps the `grafana-alloy` package for its user/group, systemd unit, sysusers/tmpfiles entries and `/var/lib/grafana-alloy`,
-- downloads `alloy-linux-<arch>.zip` of release `v<alloy_version>` from <https://github.com/grafana/alloy/releases> to `/opt/alloy/v<version>/`, checked against the release's `SHA256SUMS`, and installs the binary to `/usr/local/bin/alloy` (pacman never writes there),
+- resolves `alloy_version` (default `latest`: the newest stable release from the GitHub API, pre-releases excluded; or a pinned version such as `1.22.0`),
+- downloads `alloy-linux-<arch>.zip` of that release from <https://github.com/grafana/alloy/releases>, checked against the release's `SHA256SUMS`, and extracts it to `/opt/alloy/v<version>/`. It downloads only when that version's binary is not there yet, so a run without a new release downloads nothing. Older `/opt/alloy/v*` directories are removed,
+- installs the binary to `/usr/local/bin/alloy` (pacman never writes there) and restarts Alloy when it changed,
 - symlinks `/usr/bin/alloy` to `/usr/local/bin/alloy`, so the `alloy` command runs the official build,
 - replaces `ExecStart` in the systemd override (`/etc/systemd/system/grafana-alloy.service.d/override.conf`) with the packaged line pointing at `/usr/local/bin/alloy`,
 - sets `RestartSec=5s` in the same override. At boot Alloy exits until DNS resolves the `remotecfg` host; with the default 100 ms, 5 failed starts fell within systemd's 10 s start limit and the unit stayed in `start-limit-hit`.
 
-`alloy --version` of the official build shows `branch: HEAD`, a short revision and `tags: gore2regex,netgo,embedalloyui,promtail_journal_enabled`. The Arch package shows an empty branch, `build user: archlinux` and `tags: unknown`. To move to a new release, change `alloy_version`. Debian hosts still install the apt package unpinned; `alloy_version` does not apply there.
+`alloy --version` of the official build shows `branch: HEAD`, a short revision and `tags: gore2regex,netgo,embedalloyui,promtail_journal_enabled`. The Arch package shows an empty branch, `build user: archlinux` and `tags: unknown`. With `latest`, each run of the role installs a new release once GitHub publishes it. Debian hosts install the apt package; `alloy_version` does not apply there.
 
 ## Beyla
 
@@ -81,7 +83,7 @@ A relative `alloy_config_template` resolves against this role's `templates/` fol
 | `alloy_environment`             | Optional. Value of the `environment` label, default `homelab`                                   |
 | `alloy_config_template`         | Optional. Template written to `config.alloy`, default `config.alloy.j2` (the fleet template)    |
 | `alloy_fleet_extras`            | Optional. Fleet-only extras, default `true`; `false` removes them (see Environments)            |
-| `alloy_version`                 | Optional. Official Alloy release installed on Arch, default `1.20.1` (see Arch Linux)           |
+| `alloy_version`                 | Optional. Official Alloy release installed on Arch, default `latest` (see Arch Linux)           |
 | `alloy_beyla_enabled`           | Optional. Render `beyla.ebpf` and its consumers, default `true` (see Beyla)                     |
 
 The following sensitive variables are defined in `configs-homelab/ansible/vars/grafana-vault.yml` (encrypted with Ansible Vault):
