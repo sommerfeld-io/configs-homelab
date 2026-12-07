@@ -445,6 +445,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
+                        "editorMode": "code",
                         "expr": "absent(up{instance=\"picon\"})",
                         "instant": true
                       },
@@ -473,7 +474,8 @@
                       "options": {
                         "1": {
                           "color": "red",
-                          "text": "picon NOT reporting"
+                          "index": 0,
+                          "text": "picon not reporting"
                         }
                       },
                       "type": "value"
@@ -743,7 +745,8 @@
               "fieldConfig": {
                 "defaults": {
                   "color": {
-                    "mode": "palette-classic"
+                    "fixedColor": "blue",
+                    "mode": "fixed"
                   },
                   "min": 0,
                   "thresholds": {
@@ -752,10 +755,6 @@
                       {
                         "color": "green",
                         "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
                       }
                     ]
                   },
@@ -928,6 +927,8 @@
                       "group": "loki",
                       "kind": "DataQuery",
                       "spec": {
+                        "direction": "backward",
+                        "editorMode": "code",
                         "expr": "sum by (instance) (count_over_time({job=\"integrations/alloy\", instance=~\"$instance\"} |= \"failed to load Beyla binary\" [$__auto]))",
                         "legendFormat": "{{instance}}",
                         "queryType": "range"
@@ -1112,15 +1113,6 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-6"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
                           "name": "panel-7"
                         }
                       }
@@ -1131,6 +1123,15 @@
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-8"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-6"
                         }
                       }
                     },
