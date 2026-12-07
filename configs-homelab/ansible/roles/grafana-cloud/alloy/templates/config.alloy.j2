@@ -255,6 +255,7 @@ prometheus.relabel "integrations_github_exporter" {
  * Beyla config to auto-discover data and send traces to grafana cloud
  */
 
+{% if alloy_beyla_enabled | bool %}
 // Beyla eBPF Component - This auto-detects processes on workstations and RasPi nodes
 beyla.ebpf "integrations_beyla" {
   attributes {
@@ -307,6 +308,7 @@ otelcol.auth.basic "grafana_cloud_tempo" {
   username = sys.env("GCLOUD_TEMPO_USER")
   password = sys.env("GCLOUD_TEMPO_RW_API_KEY")
 }
+{% endif %}
 
 /*
  * Docker container logs - collect logs from all running Docker containers
