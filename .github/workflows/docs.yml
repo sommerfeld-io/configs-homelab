@@ -12,6 +12,11 @@ on:
   push:
     branches-ignore:
       - dependabot/**
+    paths-ignore:
+      - '.devcontainer/**'
+      - '.vscode/**'
+      - '.gitkeep'
+      - 'grafana-cloud/manifests/git-sync/**'
   workflow_run:
     workflows: ["Pipeline: Commit + Test", "Pipeline: Release"]
     types: [completed]
