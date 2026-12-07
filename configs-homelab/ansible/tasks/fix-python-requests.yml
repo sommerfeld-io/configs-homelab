@@ -1,0 +1,14 @@
+---
+# Installs the Python requests library on Arch workstations.
+#
+# community.docker modules that talk to the Docker API (e.g. docker_container_info in
+# "Verify cAdvisor is running" of roles/grafana-cloud/exporters) import requests on the node.
+# On picon, pacman removed python-requests on 2026-12-01 ("pacman -Rns --noconfirm
+# python-requests yt-dlp-ejs"), and the grafana-agents play then failed with "Failed to import
+# the required Python library (requests) on picon's Python /usr/bin/python3".
+- name: Fix  ----  python-requests  ----  Install Python requests
+  when: ansible_facts['os_family'] == "Archlinux"
+  community.general.pacman:
+    name:
+      - python-requests
+    state: present
