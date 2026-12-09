@@ -29,6 +29,8 @@ ls:
   .hbs: kebab-case
   .svg: kebab-case
 
+  .qml: PascalCase
+
   Dockerfile: PascalCase
   Vagrantfile: PascalCase
 

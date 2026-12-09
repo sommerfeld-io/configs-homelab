@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "sommerfeld-io.system",
+  "name": "System",
+  "version": "1.9.0",
+  "author": "sommerfeld-io",
+  "description": "CPU and memory usage, load average and uptime of this machine, like htop",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "System",
+    "description": "CPU and memory usage, load average and uptime",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

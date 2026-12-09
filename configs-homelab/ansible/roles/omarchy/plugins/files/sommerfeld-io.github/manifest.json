@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "sommerfeld-io.github",
+  "name": "GitHub",
+  "version": "1.9.0",
+  "author": "sommerfeld-io",
+  "description": "Open pull requests and issues in the sommerfeld-io GitHub organization, via gh",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "GitHub",
+    "description": "Open pull requests and issues in the sommerfeld-io GitHub organization",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

@@ -1,0 +1,35 @@
+---
+# A running shell keeps the code of a plugin it has already loaded, even across a
+# reload: on picon a changed BarWidget.qml was logged as "Local plugin changed" and
+# the widget was rebuilt (by the file watcher and by `omarchy-shell shell
+# reloadPlugins`), but still from the old code. Only a restarted shell loaded the
+# new file. So when a copy task changed a plugin file, the shell is restarted.
+# Handlers run after tasks/enable.yml, so the plugins are enabled by then.
+#
+# omarchy-restart-shell works from outside the session (SSH): it finds the Hyprland
+# instance in the user's runtime dir and launches the new shell through Hyprland.
+# It is skipped when no shell is running (nobody logged in to the desktop), and it
+# refuses while the session is locked; neither fails the play.
+- name: Omarchy Plugins  ----  Restart Omarchy shell
+  become: true
+  become_user: "{{ default_user }}"
+  environment:
+    OMARCHY_PATH: /usr/share/omarchy
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['getent_passwd'][default_user][1] }}"
+    PATH: "/usr/share/omarchy/bin:{{ ansible_facts['env']['PATH'] }}"
+  ansible.builtin.command: omarchy-restart-shell
+  register: plugins_shell_restart
+  changed_when: plugins_shell_restart.rc == 0
+  failed_when: false
+  when: plugins_shell_ping.rc | default(1) == 0
+  listen: Omarchy Plugins  ----  Restart shell
+
+- name: Omarchy Plugins  ----  Report a failed shell restart
+  ansible.builtin.debug:
+    msg: >-
+      The Omarchy shell was not restarted ({{ plugins_shell_restart.stderr | default('') | trim }}),
+      so changed plugins still run their old code. Run `omarchy-restart-shell` on the desktop.
+  when:
+    - plugins_shell_restart is not skipped
+    - plugins_shell_restart.rc | default(0) != 0
+  listen: Omarchy Plugins  ----  Restart shell

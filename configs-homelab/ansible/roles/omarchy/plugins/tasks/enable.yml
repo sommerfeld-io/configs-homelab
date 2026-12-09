@@ -1,0 +1,68 @@
+---
+# Omarchy-only (Arch/Hyprland). Guarded by os_family so this never runs against
+# Debian/Ubuntu hosts, matching omarchy/customizations.
+#
+# User plugins are switched on through the running shell (omarchy-shell IPC), which
+# keeps the result in ~/.config/omarchy/shell.json. omarchy-shell finds the shell from
+# outside the session (SSH) through the Wayland socket in the user's runtime dir, so
+# the commands run as default_user with OMARCHY_PATH and XDG_RUNTIME_DIR set. When no
+# shell is running (nobody logged in to the desktop), enabling is skipped; the next
+# run with a session enables the plugins.
+
+- name: Omarchy Plugins  ----  Enable  ----  Arch  ----  Look up the user's uid
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ default_user }}"
+  when: ansible_facts['os_family'] == "Archlinux"
+
+- name: Omarchy Plugins  ----  Enable  ----  Arch
+  when: ansible_facts['os_family'] == "Archlinux"
+  become: true
+  become_user: "{{ default_user }}"
+  environment:
+    OMARCHY_PATH: /usr/share/omarchy
+    XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['getent_passwd'][default_user][1] }}"
+    PATH: "/usr/share/omarchy/bin:{{ ansible_facts['env']['PATH'] }}"
+  block:
+
+    - name: Omarchy Plugins  ----  Enable  ----  Arch  ----  Check for a running Omarchy shell
+      ansible.builtin.command: omarchy-shell shell ping
+      check_mode: false # read-only, so check runs still see the shell
+      register: plugins_shell_ping
+      changed_when: false
+      failed_when: false
+
+    - name: Omarchy Plugins  ----  Enable  ----  Arch  ----  Report a missing Omarchy shell
+      ansible.builtin.debug:
+        msg: >-
+          No running Omarchy shell for {{ default_user }} ({{ plugins_shell_ping.stderr | default('') | trim }}).
+          The plugins are installed but not enabled; run the playbook again while logged in to the desktop.
+      when: plugins_shell_ping.rc != 0
+
+    - name: Omarchy Plugins  ----  Enable  ----  Arch  ----  Enable plugins in the running shell
+      when: plugins_shell_ping.rc == 0
+      block:
+
+        # The shell only knows plugin folders it has scanned; a folder copied in this
+        # run is "unknown" to enablePlugin until it rescans. Rescanning changes nothing.
+        - name: Omarchy Plugins  ----  Enable  ----  Arch  ----  Rescan plugin folders
+          ansible.builtin.command: omarchy-shell shell rescanPlugins
+          check_mode: false # read-only, so check runs still see the shell
+          changed_when: false
+
+        - name: Omarchy Plugins  ----  Enable  ----  Arch  ----  List plugins
+          ansible.builtin.command: omarchy plugin list --json
+          check_mode: false # read-only, so check runs still see the shell
+          register: plugins_list
+          changed_when: false
+
+        # Only a plugin that is not enabled yet is enabled (and placed on the bar), so
+        # a widget the user later moves or disables stays where the user put it.
+        - name: Omarchy Plugins  ----  Enable  ----  Arch  ----  Enable plugin and put it on the bar
+          ansible.builtin.command: >-
+            omarchy plugin enable {{ item }} --section {{ plugins_bar_section }}
+          changed_when: true
+          loop: "{{ plugins_ids }}"
+          when: >-
+            plugins_list.stdout | from_json
+            | selectattr('id', 'equalto', item) | selectattr('enabled') | list | length == 0

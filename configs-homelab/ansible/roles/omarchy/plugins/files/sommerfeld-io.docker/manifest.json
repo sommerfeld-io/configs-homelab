@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "sommerfeld-io.docker",
+  "name": "Docker containers",
+  "version": "1.9.0",
+  "author": "sommerfeld-io",
+  "description": "Running and stopped Docker containers on this machine",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Docker containers",
+    "description": "Running and stopped Docker containers on this machine",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
