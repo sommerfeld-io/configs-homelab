@@ -1,0 +1,19 @@
+---
+# Omarchy-only plugin (Arch/Hyprland). Guarded by os_family so this never runs
+# against Debian/Ubuntu hosts, matching omarchy/customizations.
+
+- name: Omarchy Plugins  ----  Grafana Alerts  ----  Arch
+  when: ansible_facts['os_family'] == "Archlinux"
+  block:
+
+    # The shell reloads a plugin when a file in its folder changes, so a changed copy
+    # takes effect without a handler.
+    - name: Omarchy Plugins  ----  Grafana Alerts  ----  Arch  ----  Copy plugin files
+      ansible.builtin.copy:
+        src: sommerfeld-io.grafana-alerts/
+        dest: "{{ plugins_dir }}/sommerfeld-io.grafana-alerts/"
+        owner: "{{ default_user }}"
+        group: "{{ default_user }}"
+        mode: u=rw,g=r,o=
+        directory_mode: u=rwx,g=rx,o=
+      notify: Omarchy Plugins  ----  Restart shell

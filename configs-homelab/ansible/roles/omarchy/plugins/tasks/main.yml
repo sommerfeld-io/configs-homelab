@@ -1,0 +1,15 @@
+---
+- name: Omarchy Plugins  ----  Grafana Alerts
+  ansible.builtin.import_tasks: grafana-alerts/main.yml
+
+- name: Omarchy Plugins  ----  GitHub
+  ansible.builtin.import_tasks: github/main.yml
+
+- name: Omarchy Plugins  ----  Docker
+  ansible.builtin.import_tasks: docker/main.yml
+
+- name: Omarchy Plugins  ----  System
+  ansible.builtin.import_tasks: system/main.yml
+
+- name: Omarchy Plugins  ----  Enable
+  ansible.builtin.import_tasks: enable.yml

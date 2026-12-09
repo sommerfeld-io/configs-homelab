@@ -1,0 +1,12 @@
+---
+# Where the Omarchy shell looks for user plugins.
+plugins_dir: "/home/{{ default_user }}/.config/omarchy/plugins"
+
+# Plugins this role installs (one folder each in files/), and where a plugin goes on
+# the bar the first time it is enabled. After that the user's own placement wins.
+plugins_ids:
+  - sommerfeld-io.grafana-alerts
+  - sommerfeld-io.github
+  - sommerfeld-io.docker
+  - sommerfeld-io.system
+plugins_bar_section: right

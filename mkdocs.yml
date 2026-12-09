@@ -99,6 +99,7 @@ nav:
           - Netaudit / Report: homelab/ansible/roles/netaudit/report.md
           - Omarchy / Customizations: homelab/ansible/roles/omarchy/customizations.md
           - Omarchy / Monitor Config: homelab/ansible/roles/omarchy/monitor-config.md
+          - Omarchy / Plugins: homelab/ansible/roles/omarchy/plugins.md
           - Omarchy / Snapshot: homelab/ansible/roles/omarchy/snapshot.md
           - RasPi / Pi-hole: homelab/ansible/roles/raspi/pihole.md
           - RasPi / Fritz-Box Exporter: homelab/ansible/roles/raspi/fritz-box-exporter.md

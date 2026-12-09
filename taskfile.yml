@@ -110,6 +110,8 @@ tasks:
       - task: common:copy
         vars: { SRC: "{{ .ROLES_SRC }}/omarchy/monitor-config/README.md", DEST: "{{ .ROLES_DOCS }}/omarchy/monitor-config.md" }
       - task: common:copy
+        vars: { SRC: "{{ .ROLES_SRC }}/omarchy/plugins/README.md", DEST: "{{ .ROLES_DOCS }}/omarchy/plugins.md" }
+      - task: common:copy
         vars: { SRC: "{{ .ROLES_SRC }}/omarchy/snapshot/README.md", DEST: "{{ .ROLES_DOCS }}/omarchy/snapshot.md" }
       - mkdir -p {{ .ROLES_DOCS }}/raspi
       - task: common:copy
