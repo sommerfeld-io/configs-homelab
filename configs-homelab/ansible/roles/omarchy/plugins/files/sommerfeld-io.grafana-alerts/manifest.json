@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "sommerfeld-io.grafana-alerts",
   "name": "Grafana alerts",
-  "version": "1.9.0",
+  "version": "1.11.0",
   "author": "sommerfeld-io",
   "description": "Firing and pending Grafana alerts, via gcx",
   "kinds": ["bar-widget"],

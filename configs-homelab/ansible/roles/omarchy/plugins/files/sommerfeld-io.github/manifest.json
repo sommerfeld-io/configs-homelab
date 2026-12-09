@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "sommerfeld-io.github",
   "name": "GitHub",
-  "version": "1.9.0",
+  "version": "1.11.0",
   "author": "sommerfeld-io",
   "description": "Open pull requests and issues in the sommerfeld-io GitHub organization, via gh",
   "kinds": ["bar-widget"],

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "sommerfeld-io.system",
   "name": "System",
-  "version": "1.9.0",
+  "version": "1.11.0",
   "author": "sommerfeld-io",
   "description": "CPU and memory usage, load average and uptime of this machine, like htop",
   "kinds": ["bar-widget"],
