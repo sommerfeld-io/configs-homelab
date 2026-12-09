@@ -7,3 +7,6 @@
 
 - name: Omarchy Customizations  ----  Waybar
   ansible.builtin.import_tasks: waybar/main.yml
+
+- name: Omarchy Customizations  ----  File Manager
+  ansible.builtin.import_tasks: file-manager/main.yml

@@ -11,6 +11,18 @@
         owner: "{{ default_user }}"
         group: "{{ default_user }}"
         mode: u=rwx,g=rx,o=
+
+    # GTK and D-Bus ship the file chooser schemas plus gsettings/dbus-run-session, so the
+    # file-manager customization actually runs instead of being skipped.
+    - name: Install GTK and D-Bus for the file-manager customization
+      community.general.pacman:
+        name:
+          - gtk3
+          - gtk4
+          - dbus
+        state: present
+        update_cache: true
+      when: ansible_facts['os_family'] == "Archlinux"
   roles:
     - snapshot
     - monitor-config

@@ -56,6 +56,14 @@ The file is only changed if it exists (i.e. on actual Omarchy hosts). Because `c
 
 Tasks for this customization live in `tasks/waybar/`.
 
+### File Manager Hidden Files (`file-manager`)
+
+Omarchy's file manager (Nautilus) hides dotfiles until `Ctrl+H` is pressed. Nautilus is a GTK4 app and reads this from the global `show-hidden` key of the `org.gtk.gtk4.Settings.FileChooser` schema, so this customization sets that key to `{{ customizations_file_manager_show_hidden }}`. With `true`, every folder shows hidden files by default, and so do GTK4 file picker dialogs. The same key of the GTK3 schema `org.gtk.Settings.FileChooser` is set too, so GTK3 file dialogs behave the same.
+
+The settings live in the user's dconf database (`~/.config/dconf/user`). Because the role runs as root without access to the user's desktop session bus, each `gsettings` call runs as `{{ default_user }}` (via `runuser`) inside a short-lived D-Bus session (`dbus-run-session`). The current value is read first and only written when it differs, so re-runs report no change. A schema that is not installed (e.g. on vanilla Arch or test containers without GTK) is skipped.
+
+Tasks for this customization live in `tasks/file-manager/`.
+
 ## Expected Variables
 
 | Variable             | Description                                                          |
@@ -66,7 +74,8 @@ Tasks for this customization live in `tasks/waybar/`.
 
 The following variables are optional and have default values:
 
-| Variable                                         | Description                                                                           | Default           |
-|--------------------------------------------------|---------------------------------------------------------------------------------------|-------------------|
-| `{{ customizations_github_theme_name }}` | Name of the installed theme (the target directory under `~/.config/omarchy/themes/`)  | `github-dark`     |
-| `{{ customizations_default_browser }}`   | Desktop file (`xdg-settings`/`mimeapps.list` entry) set as the system default browser | `firefox.desktop` |
+| Variable                                        | Description                                                                           | Default           |
+|-------------------------------------------------|---------------------------------------------------------------------------------------|-------------------|
+| `{{ customizations_github_theme_name }}`        | Name of the installed theme (the target directory under `~/.config/omarchy/themes/`)  | `github-dark`     |
+| `{{ customizations_default_browser }}`          | Desktop file (`xdg-settings`/`mimeapps.list` entry) set as the system default browser | `firefox.desktop` |
+| `{{ customizations_file_manager_show_hidden }}` | Whether the file manager (and GTK file dialogs) show hidden files in every folder     | `true`            |

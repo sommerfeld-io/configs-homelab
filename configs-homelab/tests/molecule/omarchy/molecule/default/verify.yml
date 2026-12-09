@@ -36,3 +36,20 @@
         - name: Check mimeapps.list sets Firefox as default browser
           ansible.builtin.command: grep -q 'text/html=firefox.desktop' /home/molecule/.config/mimeapps.list
           changed_when: false
+
+        - name: Read show-hidden file chooser settings
+          ansible.builtin.command: >-
+            runuser -u molecule --
+            dbus-run-session -- gsettings get {{ item }} show-hidden
+          register: show_hidden
+          changed_when: false
+          loop:
+            - org.gtk.gtk4.Settings.FileChooser
+            - org.gtk.Settings.FileChooser
+
+        - name: Assert file chooser shows hidden files
+          ansible.builtin.assert:
+            that: item.stdout | trim == 'true'
+          loop: "{{ show_hidden.results }}"
+          loop_control:
+            label: "{{ item.item }}"

@@ -1,0 +1,48 @@
+---
+# Omarchy-only customization (Arch/Hyprland). Guarded by os_family so this never runs
+# against Debian/Ubuntu hosts, matching the internal os_family guard pattern used
+# elsewhere in the ansible-roles-collection (e.g. bash, docker).
+
+- name: Omarchy Customizations  ----  File Manager  ----  Arch
+  when: ansible_facts['os_family'] == "Archlinux"
+  block:
+
+    # Omarchy's file manager (Nautilus) is a GTK4 app and reads "show hidden files" from
+    # the global GTK4 file chooser setting, so this one key makes every folder show
+    # dotfiles by default (and GTK4 file picker dialogs too). The GTK3 counterpart is set
+    # as well, so GTK3 file dialogs behave the same. The schemas only exist where GTK is
+    # installed (actual Omarchy hosts, not vanilla Arch containers), so check first.
+    - name: Omarchy Customizations  ----  File Manager  ----  Arch  ----  Check for GTK file chooser schemas
+      ansible.builtin.command: gsettings list-keys {{ item }}
+      register: customizations_file_manager_schemas
+      changed_when: false
+      failed_when: false
+      loop:
+        - org.gtk.gtk4.Settings.FileChooser
+        - org.gtk.Settings.FileChooser
+
+    # The settings live in the user's dconf database (~/.config/dconf/user), which is
+    # written through a D-Bus dconf service. The role runs as root without access to the
+    # user's desktop session bus, so each command runs as default_user inside its own
+    # short-lived session bus via dbus-run-session. Plain gsettings commands instead of
+    # community.general.dconf, which would need python-psutil on the target.
+    - name: Omarchy Customizations  ----  File Manager  ----  Arch  ----  Read show-hidden setting
+      ansible.builtin.command: >-
+        runuser -u {{ default_user }} --
+        dbus-run-session -- gsettings get {{ item.item }} show-hidden
+      register: customizations_file_manager_show_hidden_current
+      changed_when: false
+      loop: "{{ customizations_file_manager_schemas.results | selectattr('rc', 'equalto', 0) | list }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Omarchy Customizations  ----  File Manager  ----  Arch  ----  Set show-hidden setting
+      ansible.builtin.command: >-
+        runuser -u {{ default_user }} --
+        dbus-run-session -- gsettings set {{ item.item.item }} show-hidden
+        {{ customizations_file_manager_show_hidden | bool | string | lower }}
+      changed_when: true
+      when: item.stdout | trim != (customizations_file_manager_show_hidden | bool | string | lower)
+      loop: "{{ customizations_file_manager_show_hidden_current.results }}"
+      loop_control:
+        label: "{{ item.item.item }}"
