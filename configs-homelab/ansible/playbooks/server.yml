@@ -39,6 +39,8 @@
     - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/github-cli
     - ansible.builtin.include_role:
+        name: ../roles/ansible-roles-collection/gcx
+    - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/virtualization
     - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/node

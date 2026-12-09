@@ -17,6 +17,7 @@ The playbook handles both system-level configuration requiring elevated privileg
 - **Task Automation**: Installs utilities for simplified task execution and sets up automated cron jobs
 - **File System Management**: Creates standardized directory structures and file system configurations
 - **Package Management**: Installs essential system and desktop packages via `apt` (Ubuntu) or `pacman` (Omarchy)
+- **Grafana Cloud CLI**: Installs [`gcx`](https://github.com/grafana/gcx) system-wide to `/usr/local/bin` (`gcx` role from `ansible-roles-collection`). Credentials and `gcx login` are left to the user
 
 The playbook targets desktop workstations to establish a complete, standardized development and administrative environment suitable for home lab operations and software development activities.
 
