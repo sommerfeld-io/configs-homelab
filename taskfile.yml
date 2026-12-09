@@ -19,9 +19,6 @@ includes:
   homelab:
     taskfile: configs-homelab/taskfile.yml
     dir: configs-homelab
-  vm:
-    taskfile: virtual-machines/taskfile.yml
-    dir: virtual-machines
 
 tasks:
 
@@ -124,8 +121,6 @@ tasks:
         vars: { SRC: "{{ .ROLES_SRC }}/grafana-cloud/alloy/README.md", DEST: "{{ .ROLES_DOCS }}/grafana-cloud/alloy.md" }
       - task: common:copy
         vars: { SRC: "{{ .ROLES_SRC }}/grafana-cloud/exporters/README.md", DEST: "{{ .ROLES_DOCS }}/grafana-cloud/exporters.md" }
-      - task: common:copy
-        vars: { SRC: "virtual-machines/omarchy/README.md", DEST: "docs/homelab/nodes/omarchy-workstations/vm.md" }
       - mkdir -p {{ .CLOUD_ROLES_DOCS }}
       - for: ['fantasy-hockey', 'motd', 'swap']
         task: common:copy
