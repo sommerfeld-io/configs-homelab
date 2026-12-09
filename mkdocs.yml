@@ -74,7 +74,6 @@ nav:
           - All (provision full Homelab): homelab/ansible/playbooks/all.md
           - Cleanup: homelab/ansible/playbooks/cleanup.md
           - Desktop: homelab/ansible/playbooks/desktop.md
-          - Desktop Media: homelab/ansible/playbooks/desktop-media.md
           - Grafana Agents: homelab/ansible/playbooks/grafana-agents.md
           - Netaudit: homelab/ansible/playbooks/netaudit.md
           - Ollama: homelab/ansible/playbooks/ollama.md
@@ -84,6 +83,7 @@ nav:
           - RasPi: homelab/ansible/playbooks/raspi.md
           - Repositories: homelab/ansible/playbooks/repositories.md
           - Server: homelab/ansible/playbooks/server.md
+          - Server Media: homelab/ansible/playbooks/server-media.md
           - SSH Trust: homelab/ansible/playbooks/ssh-trust.md
       - Ansible - Roles:
           - Common / Mount HDD: homelab/ansible/roles/common/mount-disk.md

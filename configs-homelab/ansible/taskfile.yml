@@ -23,12 +23,6 @@ tasks:
     desc: *ansible-desc
     cmds: *ansible-cmd
 
-  desktop:media:
-    vars:
-      PLAYBOOK: desktop-media.yml
-    desc: *ansible-desc
-    cmds: *ansible-cmd
-
   grafana:agents:
     vars:
       PLAYBOOK: grafana-agents.yml
@@ -96,6 +90,12 @@ tasks:
   server:
     vars:
       PLAYBOOK: server.yml
+    desc: *ansible-desc
+    cmds: *ansible-cmd
+
+  server:media:
+    vars:
+      PLAYBOOK: server-media.yml
     desc: *ansible-desc
     cmds: *ansible-cmd
 

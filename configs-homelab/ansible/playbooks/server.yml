@@ -146,4 +146,4 @@
         user: "{{ default_user }}"
 
 - name: Include Ansible Playbook to install caprica.fritz.box as media server
-  ansible.builtin.import_playbook: ./desktop-media.yml
+  ansible.builtin.import_playbook: ./server-media.yml
