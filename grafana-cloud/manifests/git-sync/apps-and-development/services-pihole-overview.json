@@ -1300,10 +1300,10 @@
               "transformations": []
             }
           },
-          "description": "pihole_dns_queries_today as reported by the Pi-hole API.",
+          "description": "pihole_dns_queries_today as reported by the Pi-hole API. Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
           "id": 13,
           "links": [],
-          "title": "Queries today",
+          "title": "Queries (24h)",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1376,10 +1376,10 @@
               "transformations": []
             }
           },
-          "description": "pihole_ads_blocked_today as reported by the Pi-hole API.",
+          "description": "pihole_ads_blocked_today as reported by the Pi-hole API. Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
           "id": 14,
           "links": [],
-          "title": "Blocked today",
+          "title": "Blocked (24h)",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1452,10 +1452,10 @@
               "transformations": []
             }
           },
-          "description": "pihole_ads_percentage_today: share of today's queries that were blocked.",
+          "description": "pihole_ads_percentage_today: share of the queries that were blocked. Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
           "id": 15,
           "links": [],
-          "title": "Blocked %",
+          "title": "Blocked % (24h)",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1557,6 +1557,158 @@
               "options": {
                 "colorMode": "value",
                 "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              }
+            },
+            "version": "13.4.0-49482988910"
+          }
+        }
+      },
+      "pihole-dns-request-rate": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max(pihole_request_rate{job=\"integrations/pihole-exporter\"})"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "pihole_request_rate: DNS requests per second as reported by the Pi-hole API.",
+          "id": 29,
+          "links": [],
+          "title": "Request rate",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "reqps"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              }
+            },
+            "version": "13.4.0-49482988910"
+          }
+        }
+      },
+      "pihole-dns-unique-domains": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max(pihole_unique_domains{job=\"integrations/pihole-exporter\"})"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "pihole_unique_domains: distinct domains queried. Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
+          "id": 30,
+          "links": [],
+          "title": "Unique domains (24h)",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -1757,10 +1909,10 @@
               "transformations": []
             }
           },
-          "description": "pihole_queries_forwarded (sent upstream) and pihole_queries_cached (answered from cache), as reported by the Pi-hole API.",
+          "description": "pihole_queries_forwarded (sent upstream) and pihole_queries_cached (answered from cache), as reported by the Pi-hole API. Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
           "id": 18,
           "links": [],
-          "title": "Forwarded and cached",
+          "title": "Forwarded and cached (24h)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -1863,16 +2015,35 @@
                     },
                     "refId": "A"
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max(pihole_dns_queries_all_types{job=\"integrations/pihole-exporter\"})",
+                        "legendFormat": "all types"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
                 }
               ],
               "queryOptions": {},
               "transformations": []
             }
           },
-          "description": "pihole_querytypes by type (A, AAAA, HTTPS, ...).",
+          "description": "pihole_querytypes by type (A, AAAA, HTTPS, ...), and pihole_dns_queries_all_types as the total. Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
           "id": 19,
           "links": [],
-          "title": "Query types",
+          "title": "Query types (24h)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -1981,10 +2152,10 @@
               "transformations": []
             }
           },
-          "description": "pihole_reply by type (IP, CNAME, NXDOMAIN, NODATA, ...).",
+          "description": "pihole_reply by type (IP, CNAME, NXDOMAIN, NODATA, ...). Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
           "id": 20,
           "links": [],
-          "title": "Reply types",
+          "title": "Reply types (24h)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -2080,8 +2251,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum by (destination_name) (pihole_forward_destinations{job=\"integrations/pihole-exporter\"})",
-                        "legendFormat": "{{destination_name}}"
+                        "expr": "sum by (destination) (pihole_forward_destinations{job=\"integrations/pihole-exporter\"})",
+                        "legendFormat": "{{destination}}"
                       },
                       "version": "v0"
                     },
@@ -2093,10 +2264,10 @@
               "transformations": []
             }
           },
-          "description": "pihole_forward_destinations by destination: where Pi-hole sends queries (upstreams, cache, blocklist).",
+          "description": "pihole_forward_destinations by destination: where Pi-hole sends queries (upstreams, cache, blocklist). Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
           "id": 21,
           "links": [],
-          "title": "Forward destinations",
+          "title": "Forward destinations (24h)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -2168,6 +2339,270 @@
                   "mode": "multi",
                   "sort": "desc"
                 }
+              }
+            },
+            "version": "13.4.0-49482988910"
+          }
+        }
+      },
+      "pihole-dns-upstream-response": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max by (destination) (pihole_forward_destinations_responsetime{job=\"integrations/pihole-exporter\", destination!~\"cache|blocklist\"})",
+                        "legendFormat": "{{destination}}"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "pihole_forward_destinations_responsetime per upstream server, in seconds as the exporter reports it. cache and blocklist are left out: Pi-hole answers those itself.",
+          "id": 31,
+          "links": [],
+          "title": "Upstream response time",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "s"
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            },
+            "version": "13.4.0-49482988910"
+          }
+        }
+      },
+      "pihole-dns-upstream-table": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum by (destination, destination_name) (pihole_forward_destinations{job=\"integrations/pihole-exporter\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max by (destination, destination_name) (pihole_forward_destinations_responsetime{job=\"integrations/pihole-exporter\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max by (destination, destination_name) (pihole_forward_destinations_responsevariance{job=\"integrations/pihole-exporter\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "C"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "merge",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true
+                      },
+                      "renameByName": {
+                        "destination": "Destination",
+                        "destination_name": "Name",
+                        "Value #A": "Queries",
+                        "Value #B": "Response time (s)",
+                        "Value #C": "Response variance"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Per forward destination: queries (pihole_forward_destinations), response time (pihole_forward_destinations_responsetime, seconds) and response variance (pihole_forward_destinations_responsevariance, as the exporter reports it). Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
+          "id": 32,
+          "links": [],
+          "title": "Upstreams",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": true,
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "mappings": [],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true,
+                "sortBy": [
+                  {
+                    "desc": true,
+                    "displayName": "Queries"
+                  }
+                ]
               }
             },
             "version": "13.4.0-49482988910"
@@ -2487,6 +2922,206 @@
           }
         }
       },
+      "pihole-dns-top-ads": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum by (domain) (pihole_top_ads{job=\"integrations/pihole-exporter\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true
+                      },
+                      "renameByName": {
+                        "domain": "Domain",
+                        "Value": "Blocked"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "pihole_top_ads: Pi-hole's own list of the most blocked domains. Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
+          "id": 33,
+          "links": [],
+          "title": "Top blocked domains (Pi-hole, 24h)",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": true,
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "mappings": [],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true,
+                "sortBy": [
+                  {
+                    "desc": true,
+                    "displayName": "Blocked"
+                  }
+                ]
+              }
+            },
+            "version": "13.4.0-49482988910"
+          }
+        }
+      },
+      "pihole-dns-top-queries": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum by (domain) (pihole_top_queries{job=\"integrations/pihole-exporter\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true
+                      },
+                      "renameByName": {
+                        "domain": "Domain",
+                        "Value": "Queries"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "pihole_top_queries: Pi-hole's own list of the most queried domains (blocked ones not included). Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window.",
+          "id": 34,
+          "links": [],
+          "title": "Top queried domains (Pi-hole, 24h)",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": true,
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "mappings": [],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true,
+                "sortBy": [
+                  {
+                    "desc": true,
+                    "displayName": "Queries"
+                  }
+                ]
+              }
+            },
+            "version": "13.4.0-49482988910"
+          }
+        }
+      },
       "pihole-dns-log": {
         "kind": "Panel",
         "spec": {
@@ -2588,11 +3223,30 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "max(pihole_unique_clients{job=\"integrations/pihole-exporter\"})",
-                        "legendFormat": "Pi-hole unique clients"
+                        "legendFormat": "Pi-hole unique clients (24h)"
                       },
                       "version": "v0"
                     },
                     "refId": "B"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max(pihole_clients_ever_seen{job=\"integrations/pihole-exporter\"})",
+                        "legendFormat": "Pi-hole clients ever seen"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "C"
                   }
                 }
               ],
@@ -2600,7 +3254,7 @@
               "transformations": []
             }
           },
-          "description": "Active hosts in the FRITZ!Box (count(gateway_host_active == 1)) against pihole_unique_clients. Far fewer Pi-hole clients than active hosts would mean devices resolve DNS elsewhere. Pi-hole sees every client as 192.168.178.1 (the FRITZ!Box) or 127.0.0.1, because the FRITZ!Box forwards all DNS queries; until the FRITZ!Box hands out Pi-hole as DNS server directly, this panel cannot tell devices apart.",
+          "description": "Active hosts in the FRITZ!Box (count(gateway_host_active == 1)) against pihole_unique_clients (last 24h) and pihole_clients_ever_seen. Far fewer Pi-hole clients than active hosts would mean devices resolve DNS elsewhere. Pi-hole sees every client as 192.168.178.1 (the FRITZ!Box) or 127.0.0.1, because the FRITZ!Box forwards all DNS queries; until the FRITZ!Box hands out Pi-hole as DNS server directly, this panel cannot tell devices apart.",
           "id": 26,
           "links": [],
           "title": "FRITZ!Box hosts vs Pi-hole clients",
@@ -2821,10 +3475,38 @@
                     },
                     "refId": "A"
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-prom"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum by (source, source_name) (pihole_top_sources_blocked{job=\"integrations/pihole-exporter\"})",
+                        "instant": true,
+                        "range": false,
+                        "format": "table"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
                 }
               ],
               "queryOptions": {},
               "transformations": [
+                {
+                  "group": "merge",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {}
+                  }
+                },
                 {
                   "group": "organize",
                   "kind": "Transformation",
@@ -2836,7 +3518,8 @@
                       "renameByName": {
                         "source": "Client",
                         "source_name": "Name",
-                        "Value": "Queries"
+                        "Value #A": "Queries",
+                        "Value #B": "Blocked"
                       }
                     }
                   }
@@ -2844,10 +3527,10 @@
               ]
             }
           },
-          "description": "pihole_top_sources: queries of the top clients, blocked ones included, as reported by the Pi-hole API. Pi-hole sees every client as 192.168.178.1 (the FRITZ!Box) or 127.0.0.1, because the FRITZ!Box forwards all DNS queries; until the FRITZ!Box hands out Pi-hole as DNS server directly, this panel cannot tell devices apart.",
+          "description": "pihole_top_sources (queries of the top clients, blocked ones included) and pihole_top_sources_blocked (blocked queries of the top blocked clients), as reported by the Pi-hole API. Pi-hole v6 reports this over the last 24 hours (a rolling window, not since midnight), so the value also drops when old queries leave the window. Pi-hole sees every client as 192.168.178.1 (the FRITZ!Box) or 127.0.0.1, because the FRITZ!Box forwards all DNS queries; until the FRITZ!Box hands out Pi-hole as DNS server directly, this panel cannot tell devices apart.",
           "id": 28,
           "links": [],
-          "title": "Top sources",
+          "title": "Top sources (24h)",
           "vizConfig": {
             "group": "table",
             "kind": "VizConfig",
@@ -3140,9 +3823,27 @@
                                     "name": "pihole-dns-blocklist"
                                   }
                                 }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "pihole-dns-request-rate"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "pihole-dns-unique-domains"
+                                  }
+                                }
                               }
                             ],
-                            "maxColumnCount": 6,
+                            "maxColumnCount": 4,
                             "rowHeightMode": "short"
                           }
                         },
@@ -3202,6 +3903,24 @@
                                     "name": "pihole-dns-upstreams"
                                   }
                                 }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "pihole-dns-upstream-response"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "pihole-dns-upstream-table"
+                                  }
+                                }
                               }
                             ],
                             "maxColumnCount": 2,
@@ -3244,6 +3963,24 @@
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "pihole-dns-top-queried"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "pihole-dns-top-ads"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "pihole-dns-top-queries"
                                   }
                                 }
                               },
