@@ -493,3 +493,96 @@ prometheus.relabel "integrations_fritz_box_exporter" {
 	// All fritz-box-exporter metrics are forwarded as-is.
 	// Add a keep rule here to limit cardinality if needed, once real series names are confirmed.
 }
+
+/*
+ * Pi-hole metrics - pihole-exporter runs next to Pi-hole (raspi/pihole role).
+ * Docker discovery finds the container by name, so only the host that runs it
+ * scrapes it. On every other host the target list is empty: no scrape, no up=0.
+ */
+discovery.docker "pihole_exporter" {
+	host = "unix:///var/run/docker.sock"
+
+	filter {
+		name   = "name"
+		values = ["pihole-exporter"]
+	}
+}
+
+discovery.relabel "integrations_pihole_exporter" {
+	targets = discovery.docker.pihole_exporter.targets
+
+	// One target per container port and network: keep the exporter port only.
+	rule {
+		source_labels = ["__meta_docker_port_private"]
+		regex         = "9617"
+		action        = "keep"
+	}
+
+	rule {
+		target_label = "instance"
+		replacement  = constants.hostname
+	}
+
+	rule {
+		target_label = "job"
+		replacement  = "integrations/pihole-exporter"
+	}
+}
+
+prometheus.scrape "integrations_pihole_exporter" {
+	targets    = discovery.relabel.integrations_pihole_exporter.output
+	forward_to = [prometheus.remote_write.metrics_service.receiver]
+	job_name   = "integrations/pihole-exporter"
+
+	scrape_interval = "60s"
+}
+
+/*
+ * Pi-hole DNS query log - the raspi/pihole role bind-mounts /var/log/pihole to
+ * /opt/pihole/logs and gives the alloy user read access. On hosts
+ * without the file, nothing is tailed.
+ *
+ * Lines look like (dnsmasq inside pihole-FTL):
+ *   Dec 17 00:00:03 dnsmasq[52]: query[AAAA] logs-prod-012.grafana.net from 192.168.178.1
+ *   Dec 17 00:17:03 dnsmasq[52]: gravity blocked iadsdk.apple.com is 0.0.0.0
+ *   Dec 17 00:00:05 dnsmasq[52]: forwarded bag-cdn-lb.itunes-apple.com.akadns.net to 8.8.8.8
+ *   Dec 17 00:00:03 dnsmasq[52]: cached logs-prod-012.grafana.net is 3.75.6.195
+ */
+local.file_match "pihole_queries" {
+	path_targets = [{
+		__path__     = "/opt/pihole/logs/pihole.log",
+		job          = "integrations/pihole-queries",
+		service_name = "pihole-queries",
+		instance     = constants.hostname,
+	}]
+}
+
+loki.source.file "pihole_queries" {
+	targets    = local.file_match.pihole_queries.targets
+	forward_to = [loki.process.pihole_queries.receiver]
+}
+
+loki.process "pihole_queries" {
+	forward_to = [loki.write.grafana_cloud_loki.receiver]
+
+	stage.regex {
+		expression = `dnsmasq\[\d+\]: (?P<action>query|reply|cached-stale|cached|forwarded|gravity blocked|regex blocked|exactly blocked|special domain|config|/etc/hosts)(\[(?P<qtype>[A-Za-z0-9]+)\])? (?P<domain>\S+)( (from|to|is) (?P<target>\S+))?`
+	}
+
+	// action is a small, fixed set of values, so it is a label. Domains, query
+	// types and client/upstream addresses would create a stream each: they are
+	// structured metadata.
+	stage.labels {
+		values = {
+			action = "",
+		}
+	}
+
+	stage.structured_metadata {
+		values = {
+			domain = "",
+			qtype  = "",
+			target = "",
+		}
+	}
+}

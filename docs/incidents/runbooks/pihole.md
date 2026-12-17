@@ -23,6 +23,12 @@ Metrics and logs can also be inspected without SSH access, via Grafana Cloud:
 {service_name="pihole"}
 ```
 
+- DNS metrics and the per-query log are in the dashboard's tab DNS. The query log alone, in Explore:
+
+```logql
+{job="integrations/pihole-queries"}
+```
+
 ## Alternative: re-run the Ansible role
 
 Instead of manually restarting the container on the node, re-apply the [`raspi` playbook](../../homelab/ansible/playbooks/raspi.md) from this repo, which re-deploys the compose file and (re-)starts the stack:
