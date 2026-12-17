@@ -16,5 +16,28 @@ services:
       # All clients reach Pi-hole through the FRITZ!Box (192.168.178.1), so a
       # per-client rate limit would lock out the whole network. 0 disables it.
       FTLCONF_dns_rateLimit_count: 0
+      # Per-query log in /var/log/pihole/pihole.log (default true, set explicitly
+      # because the fleet Alloy tails it from the host).
+      FTLCONF_dns_queryLogging: 'true'
     volumes:
       - ./etc-pihole:/etc/pihole
+      # On the host so the fleet Alloy can read pihole.log (see the role README).
+      - ./logs:/var/log/pihole
+
+  ## See <https://github.com/eko/pihole-exporter>
+  pihole-exporter:
+    image: ekofr/pihole-exporter:v1.4.0
+    container_name: pihole-exporter
+    restart: unless-stopped
+    depends_on:
+      - pihole
+    ports:
+      - 9617:9617
+    environment:
+      PIHOLE_PROTOCOL: http
+      # Compose service name and Pi-hole's port inside its container.
+      PIHOLE_HOSTNAME: pihole
+      PIHOLE_PORT: 80
+      # Same value as FTLCONF_webserver_api_password above.
+      PIHOLE_PASSWORD: 'pihole'
+      PORT: 9617

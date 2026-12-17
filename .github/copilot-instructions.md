@@ -33,7 +33,8 @@ Infrastructure-as-Code (IaC) repository managing homelab workstations, servers, 
 ## Key Commands
 
 ```bash
-task lint                   # Run all linters (yaml, workflows, filenames, folders, ansible, markdown-links, alloy-config)
+task lint                   # Run all linters (yaml, workflows, filenames, folders, ansible, markdown-links, alloy-homelab, alloy-cloud)
+task fmt                    # Format all Alloy configs (*.alloy) with alloy fmt (task lint runs it first)
 task cleanup                # Clean dev environment
 task docs:run               # Start MkDocs dev server
 task docs:generate          # Regenerate docs (copies index.md → README.md etc.)
@@ -73,7 +74,7 @@ Use the [`lint-and-fix`](.github/skills/lint-and-fix/SKILL.md) skill to run lint
     - Run a single role group with `task homelab:molecule:test:<role-group>` (e.g. `task homelab:molecule:test:common`), or all of them with `task homelab:molecule:test`.
     - Runs automatically in CI (`.github/workflows/pipeline.yml`, `molecule` job) after linting, and gates the release stage.
     - To test a new role group, add `configs-homelab/tests/molecule/{role-group}/molecule/default/{converge,verify}.yml` and a `molecule.yml` following the `common` example. `.github/workflows/assets/find-molecule.sh` finds it, so the task and the CI matrix need no edit.
-- **Molecule (cloud):** tests the roles the DigitalOcean droplet runs, one scenario per role under `configs-cloud/digital-ocean/tests/molecule/{role}/molecule/default/` (`motd`, and `alloy` for the fleet Alloy role with the cloud template). `swap` has no scenario: `swapon` needs a privileged container.
+- **Molecule (cloud):** tests the roles the DigitalOcean droplet runs, one scenario per role under `configs-cloud/digital-ocean/tests/molecule/{role}/molecule/default/` (`motd`, and `alloy` for the fleet Alloy role with the cloud config). `swap` has no scenario: `swapon` needs a privileged container.
     - Shared config: `base.yml` (one plain `ubuntu:26.04` platform, unprivileged, no systemd) and `prepare.yml` (packages the droplet image ships, the `docker` group, a `systemctl` stub). Never make a test container privileged, run systemd as PID 1 or mount host paths: a privileged container's systemd reaches the host's `/dev/tty1` and hung up the desktop session of the host running the devcontainer, three times during Story 3.5.
     - Run one scenario with `task cloud:molecule:test:<role>`, or all with `task cloud:molecule:test`. CI runs them in the `molecule-cloud` job, which gates the docs and release stages like `molecule`.
     - To test a new cloud role, add `{role}/molecule/default/{molecule,converge,verify}.yml` following the `motd` example. `.github/workflows/assets/find-molecule-cloud.sh` finds it, so the task and the CI matrix need no edit.

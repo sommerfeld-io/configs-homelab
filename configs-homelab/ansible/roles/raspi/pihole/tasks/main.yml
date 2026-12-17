@@ -52,6 +52,37 @@
       with_items:
         - "{{ pihole_path }}"
 
+    # Bind-mounted to /var/log/pihole. FTL runs as the image's pihole user (uid and
+    # gid 1000, PIHOLE_UID/PIHOLE_GID defaults) and writes its logs with mode 0640,
+    # and logrotate re-creates pihole.log every night with "create 640 pihole pihole".
+    - name: RasPi  ----  Pi-hole  ----  Create log directory
+      ansible.builtin.file:
+        path: "{{ pihole_path }}/logs"
+        state: directory
+        owner: "1000"
+        group: "1000"
+        mode: u=rwx,g=rx,o=rx
+
+    # setfacl/getfacl for ansible.posix.acl.
+    - name: RasPi  ----  Pi-hole  ----  Install acl
+      when: ansible_facts['os_family'] == "Debian"
+      ansible.builtin.apt:
+        name:
+          - acl
+        state: present
+
+    # A default ACL gives every file created in the directory (pihole.log, and the
+    # new pihole.log after each rotation) a read entry for the alloy user, so the
+    # fleet Alloy can tail the query log without joining the pihole group.
+    - name: RasPi  ----  Pi-hole  ----  Let Alloy read new log files
+      ansible.posix.acl:
+        path: "{{ pihole_path }}/logs"
+        entity: alloy
+        etype: user
+        permissions: r
+        default: true
+        state: present
+
     - name: RasPi  ----  Pi-hole  ----  Copy docker-compose.yml
       ansible.builtin.copy:
         src: files/docker-compose.yml
@@ -84,3 +115,19 @@
           - pihole_info.container.State.Running
         fail_msg: "Pi-hole container is not running"
         success_msg: "Pi-hole container is running"
+
+    - name: RasPi  ----  Pi-hole  ----  Wait for exporter metrics
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9617/metrics
+        return_content: true
+      register: pihole_exporter_metrics_probe
+      until: pihole_exporter_metrics_probe.status == 200
+      retries: 12
+      delay: 5
+
+    - name: RasPi  ----  Pi-hole  ----  Assert exporter reads Pi-hole
+      ansible.builtin.assert:
+        that:
+          - "'pihole_status' in pihole_exporter_metrics_probe.content"
+        fail_msg: pihole-exporter /metrics has no pihole_status series (login to the Pi-hole API failed?)
+        success_msg: pihole-exporter is serving Pi-hole metrics

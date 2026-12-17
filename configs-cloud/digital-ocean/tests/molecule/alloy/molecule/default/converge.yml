@@ -1,5 +1,5 @@
 ---
-# The droplet's Alloy setup: the fleet role with the cloud template and without
+# The droplet's Alloy setup: the fleet role with the cloud config and without
 # the fleet extras. The Grafana Cloud secrets are fake, no vault is read.
 - name: Converge
   hosts: all
@@ -10,7 +10,6 @@
     - ../../../../../ansible/vars/main.yml
   # What the droplet gets from the inventory and the vault.
   vars:
-    alloy_environment: digital-ocean
     alloy_stage: prod
     grafana_cloud_api_key: molecule-fake-api-key
     grafana_cloud_prometheus_user: '000000'
@@ -24,4 +23,4 @@
     - role: ../../../../../../../configs-homelab/ansible/roles/grafana-cloud/alloy
       # vars/main.yml builds the path from playbook_dir (the provision playbook
       # folder). A role parameter takes precedence over vars_files.
-      alloy_config_template: "{{ playbook_dir }}/../../../../../ansible/templates/alloy/config.alloy.j2"
+      alloy_config_file: "{{ playbook_dir }}/../../../../../ansible/files/alloy/config.alloy"

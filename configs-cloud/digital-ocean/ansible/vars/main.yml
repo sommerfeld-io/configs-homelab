@@ -7,7 +7,7 @@ ps1_root: '${debian_chroot:+($debian_chroot)}\[\033[1;38;5;213m\]\u@\h:\[\033[1;
 # One Alloy installer for both environments (fleet role grafana-cloud/alloy).
 # The droplet gets the cloud config and none of the fleet-only extras (GitHub
 # token file, eBPF capabilities, capability lines in the systemd override).
-alloy_config_template: "{{ playbook_dir }}/../templates/alloy/config.alloy.j2"
+alloy_config_file: "{{ playbook_dir }}/../files/alloy/config.alloy"
 alloy_fleet_extras: false
 
 # cAdvisor (fleet role grafana-cloud/exporters) publishes port 9110 on localhost only:
