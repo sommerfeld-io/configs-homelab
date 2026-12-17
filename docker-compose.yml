@@ -74,23 +74,34 @@ services:
     command: fmt -check -diff -recursive configs-cloud grafana-cloud
     tty: *tty
 
-  lint-alloy-config:
+  lint-alloy-homelab:
     image: grafana/alloy:v1.22.0
     volumes: *volumes
     working_dir: *default-workdir
+    command: validate configs-homelab/ansible/roles/grafana-cloud/alloy/files/config.alloy
+    tty: *tty
+
+  lint-alloy-cloud:
+    image: grafana/alloy:v1.22.0
+    volumes: *volumes
+    working_dir: *default-workdir
+    command: validate configs-cloud/digital-ocean/ansible/files/alloy/config.alloy
+    tty: *tty
+
+  # Writes every *.alloy file the way alloy fmt formats it (task format, which
+  # task lint runs). Runs as the calling user, so rewritten files keep their owner.
+  fmt-alloy:
+    image: grafana/alloy:v1.22.0
+    volumes: *volumes
+    working_dir: *default-workdir
+    user: "${UID:-1000}:${GID:-1000}"
     entrypoint:
       - sh
       - -c
       - |
         set -e
-        # Lines that hold only a Jinja block tag ({% if %}, {% endif %}) are blanked,
-        # so the template validates with every optional block rendered and error
-        # line numbers still match the template.
-        for f in configs-homelab/ansible/roles/grafana-cloud/alloy/templates/config.alloy.j2 configs-cloud/digital-ocean/ansible/templates/alloy/config.alloy.j2; do
-          echo "Validating $$f"
-          sed 's/^{%.*%}$$//' "$$f" > /tmp/config.alloy
-          alloy validate /tmp/config.alloy
-        done
+        find . -name '*.alloy' -not -path './.git/*' -not -path './node_modules/*' -print \
+          | while read -r f; do alloy fmt -w "$$f" || exit 1; done
     tty: *tty
 
   dns-check:

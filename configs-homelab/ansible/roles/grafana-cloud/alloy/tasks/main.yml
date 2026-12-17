@@ -340,9 +340,9 @@
       become: true
       notify: Restart Alloy
 
-    - name: Grafana Cloud  ----  Alloy  ----  Template config file
-      ansible.builtin.template:
-        src: "{{ alloy_config_template }}"
+    - name: Grafana Cloud  ----  Alloy  ----  Copy config file
+      ansible.builtin.copy:
+        src: "{{ alloy_config_file }}"
         dest: "{{ alloy_config_dir }}/config.alloy"
         owner: root
         group: "{{ alloy_group }}"
@@ -361,6 +361,12 @@
           GCLOUD_TEMPO_URL={{ grafana_cloud_tempo_url }}
           GCLOUD_TEMPO_USER={{ grafana_cloud_tempo_user }}
           GCLOUD_TEMPO_RW_API_KEY={{ grafana_cloud_tempo_api_key }}
+          {% if alloy_fleet_extras | bool %}
+          GITHUB_TOKEN_FILE={{ alloy_config_dir }}/github.token
+          {% endif %}
+          {% if alloy_stage is defined %}
+          ALLOY_STAGE={{ alloy_stage }}
+          {% endif %}
         dest: "{{ alloy_env_file }}"
         owner: root
         group: root

@@ -39,7 +39,7 @@ A second droplet with its own stage (for example `test`) appears in the `stage` 
 
 The app panels leave out `route="GET /metrics"`: Alloy scrapes that route every 30 seconds, which would otherwise dominate the request rate. They come from the app's own metrics, so responses Caddy answers itself (502 while the app is down or unreachable) are not counted there; Proxy 5xx in the Proxy row counts them. The Overview stats are instant queries: when Alloy stops sending, they show `No data` instead of the last value of the time range. Disk and memory headroom matter on this droplet because resizing it changes CPU and RAM only, never the disk.
 
-All panels except Certificate Expires In use series the cloud Alloy config (`configs-cloud/digital-ocean/ansible/templates/alloy/config.alloy.j2`) ships: node exporter, journal logs, Docker logs (Caddy's with the labels `log_type` and `stream`), cAdvisor and the app scrape at `localhost:8080/metrics` (job `fantasy-hockey`). A panel that needs a new series needs a change to that template first.
+All panels except Certificate Expires In use series the cloud Alloy config (`configs-cloud/digital-ocean/ansible/files/alloy/config.alloy`) ships: node exporter, journal logs, Docker logs (Caddy's with the labels `log_type` and `stream`), cAdvisor and the app scrape at `localhost:8080/metrics` (job `fantasy-hockey`). A panel that needs a new series needs a change to that config first.
 
 The app has no `/monitoring` endpoint. Its monitoring endpoint is `/metrics`: Alloy scrapes it on the droplet (job `fantasy-hockey`) for the App row and the App stat, and Caddy answers `/metrics` from outside with 404.
 

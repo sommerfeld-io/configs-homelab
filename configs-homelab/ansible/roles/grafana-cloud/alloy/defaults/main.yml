@@ -6,13 +6,15 @@ alloy_env_file: /etc/default/alloy
 alloy_user: alloy
 alloy_group: alloy
 
-# Value of the environment label on every series and log line. The DigitalOcean
-# inventory sets digital-ocean.
-alloy_environment: homelab
+# Optional, no default: when set (the DigitalOcean inventory sets it from the
+# droplet name), the environment file gets ALLOY_STAGE, which the cloud config
+# reads for its stage label.
+# alloy_stage: prod
 
-# Config template written to config.alloy. The default is the apartment (fleet)
-# template in this role; the DigitalOcean playbook points it at the cloud template.
-alloy_config_template: config.alloy.j2
+# Static Alloy config (no Jinja) copied to config.alloy. The default is the
+# apartment (fleet) config in this role's files/ folder; the DigitalOcean
+# playbook points it at the cloud config.
+alloy_config_file: config.alloy
 
 # Fleet-only extras: the GitHub token file for the GitHub exporter, the eBPF
 # capabilities on the Alloy binary and the capability lines in the systemd
@@ -26,7 +28,3 @@ alloy_fleet_extras: true
 # embedded Beyla binary and without journal support, so beyla.ebpf fails there.
 # Debian installs the apt package; this variable does not apply there.
 alloy_version: latest
-
-# Renders beyla.ebpf and the components only it feeds (metrics converter, relabel,
-# Tempo exporter and auth). Set to false on a host without a working Beyla binary.
-alloy_beyla_enabled: true

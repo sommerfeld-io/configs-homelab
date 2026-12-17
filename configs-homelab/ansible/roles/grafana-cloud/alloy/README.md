@@ -26,15 +26,15 @@ So on Arch the role:
 
 ## Beyla
 
-`alloy_beyla_enabled` (default `true`) renders `beyla.ebpf "integrations_beyla"` and the components only it feeds: `otelcol.exporter.prometheus "beyla_converter"`, `prometheus.relabel "beyla_metrics"`, `otelcol.exporter.otlp "grafana_cloud_tempo"` and `otelcol.auth.basic "grafana_cloud_tempo"`. Set it to `false` for a host whose Alloy binary has no working Beyla, so the host drops these components instead of reporting an unhealthy one forever.
+The fleet config always contains `beyla.ebpf "integrations_beyla"` and the components only it feeds: `otelcol.exporter.prometheus "beyla_converter"`, `prometheus.relabel "beyla_metrics"`, `otelcol.exporter.otlp "grafana_cloud_tempo"` and `otelcol.auth.basic "grafana_cloud_tempo"`. The config is a static file and Alloy's config language has no conditionals, so a host cannot drop them. Every fleet host needs an Alloy binary with a working Beyla (on Arch the official release binary, see [Arch Linux](#arch-linux)).
 
 ## Labels
 
-Every series and log line leaving a node carries the label `environment`, set as `external_labels` on `prometheus.remote_write` and `loki.write` in `templates/config.alloy.j2` from the variable `alloy_environment` (default `homelab`). The DigitalOcean inventory sets it to `digital-ocean`. It tells homelab nodes apart from the DigitalOcean droplet, whose own Alloy config (`configs-cloud/digital-ocean/ansible/templates/alloy/config.alloy.j2`, selected with `alloy_config_template`) sets `environment=digital-ocean` and `stage`. The homelab has no `stage` label.
+Every series and log line leaving a node carries the label `environment`, set as `external_labels` on `prometheus.remote_write` and `loki.write`. The fleet config `files/config.alloy` writes `environment = "homelab"` directly. It tells homelab nodes apart from the DigitalOcean droplet, whose own Alloy config (`configs-cloud/digital-ocean/ansible/files/alloy/config.alloy`, selected with `alloy_config_file`) writes `environment = "digital-ocean"` and reads `stage` with `sys.env("ALLOY_STAGE")`. When `alloy_stage` is set (the DigitalOcean inventory sets it), the role writes `ALLOY_STAGE=<alloy_stage>` to the environment file. The homelab has no `stage` label.
 
 ## Wi-Fi Metrics
 
-The fleet template turns on the node_exporter `wifi` collector (`enable_collectors = ["wifi"]` in `prometheus.exporter.unix "integrations_node_exporter"`). It is off by default upstream. The DigitalOcean template does not turn it on; the verify of the cloud `alloy` Molecule scenario (`configs-cloud/digital-ocean/tests/molecule/alloy/`) fails when the rendered cloud config contains `wifi`.
+The fleet config turns on the node_exporter `wifi` collector (`enable_collectors = ["wifi"]` in `prometheus.exporter.unix "integrations_node_exporter"`). It is off by default upstream. The DigitalOcean config does not turn it on; the verify of the cloud `alloy` Molecule scenario (`configs-cloud/digital-ocean/tests/molecule/alloy/`) fails when the deployed cloud config contains `wifi`.
 
 The collector reads the Wi-Fi interface and its access-point connection through the kernel's nl80211 netlink interface. No `iw` or `wireless-tools` package is needed, and the role needs no change for it. When pi4-0002 logged "no supported wireless tool installed" and Grafana Cloud suggested installing `iw` or `wireless-tools`, the missing piece was this collector, not a package.
 
@@ -70,21 +70,20 @@ Alloy restarts through the `Restart Alloy` handler (with a systemd daemon reload
 
 There is one Alloy installer for the apartment (every fleet node, one shared config) and the DigitalOcean droplets. Two variables tell them apart:
 
-- `alloy_config_template` selects the config. The default is this role's `templates/config.alloy.j2`. The DigitalOcean playbook sets it to `configs-cloud/digital-ocean/ansible/templates/alloy/config.alloy.j2`.
-- `alloy_fleet_extras` (default `true`) gates the GitHub token file (`github.token`), the eBPF capabilities on the Alloy binary and the `AmbientCapabilities`/`CapabilityBoundingSet` lines in the systemd override. With `false`, a host that already has them loses them: the token file is deleted, `setcap -r` clears the binary capabilities, and the override is rewritten without the capability lines. Only use `false` together with a template that needs neither: the default fleet template reads `github.token` and runs `beyla.ebpf`, so Alloy breaks with `false` and the fleet template.
+- `alloy_config_file` selects the config, copied with `ansible.builtin.copy` to `config.alloy`. The default is this role's `files/config.alloy`. The DigitalOcean playbook sets it to `configs-cloud/digital-ocean/ansible/files/alloy/config.alloy`. Both are static Alloy files with no Jinja: `docker-compose.yml` validates them with `lint-alloy-homelab` and `lint-alloy-cloud` (part of `task lint` and the pipeline), and `task format` (which `task lint` runs first, so also the `lint-repo` pre-commit hook) formats every `*.alloy` file with `alloy fmt -w`.
+- `alloy_fleet_extras` (default `true`) gates the GitHub token file (`github.token`), the eBPF capabilities on the Alloy binary and the `AmbientCapabilities`/`CapabilityBoundingSet` lines in the systemd override. With `false`, a host that already has them loses them: the token file is deleted, `setcap -r` clears the binary capabilities, and the override is rewritten without the capability lines. It also gates the line `GITHUB_TOKEN_FILE=<config dir>/github.token` in the environment file (`/etc/alloy/github.token` on Debian, `/etc/grafana-alloy/github.token` on Arch); the fleet config reads the token path with `sys.env("GITHUB_TOKEN_FILE")`, the only value in it that differs between hosts. Only use `false` together with a config that needs none of these: the default fleet config reads the token file and runs `beyla.ebpf`, so Alloy breaks with `false` and the fleet config.
 
-A relative `alloy_config_template` resolves against this role's `templates/` folder; callers outside the role pass an absolute path (the DigitalOcean playbook uses `{{ playbook_dir }}/../templates/alloy/config.alloy.j2`).
+A relative `alloy_config_file` resolves against this role's `files/` folder; callers outside the role pass an absolute path (the DigitalOcean playbook uses `{{ playbook_dir }}/../files/alloy/config.alloy`).
 
 ## Required Variables
 
 | Variable                        | Description                                                                                     |
 |---------------------------------|-------------------------------------------------------------------------------------------------|
 | `default_user`                  | The user to install and configure for (typically the logged-in user)                            |
-| `alloy_environment`             | Optional. Value of the `environment` label, default `homelab`                                   |
-| `alloy_config_template`         | Optional. Template written to `config.alloy`, default `config.alloy.j2` (the fleet template)    |
+| `alloy_stage`                   | Optional. Written as `ALLOY_STAGE` to the environment file when set (DigitalOcean inventory), no default |
+| `alloy_config_file`             | Optional. Config copied to `config.alloy`, default `config.alloy` (the static fleet config)     |
 | `alloy_fleet_extras`            | Optional. Fleet-only extras, default `true`; `false` removes them (see Environments)            |
 | `alloy_version`                 | Optional. Official Alloy release installed on Arch, default `latest` (see Arch Linux)           |
-| `alloy_beyla_enabled`           | Optional. Render `beyla.ebpf` and its consumers, default `true` (see Beyla)                     |
 
 The following sensitive variables are defined in `configs-homelab/ansible/vars/grafana-vault.yml` (encrypted with Ansible Vault):
 

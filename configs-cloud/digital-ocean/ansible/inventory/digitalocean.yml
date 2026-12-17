@@ -32,8 +32,8 @@ compose:
   # Pin the interpreter, so Ansible does not warn about the discovered one.
   ansible_python_interpreter: "'/usr/bin/python3'"
   # The droplet name is <stage>-<key> (set by OpenTofu), so the name prefix is the
-  # single source of the stage. Alloy sets both as labels on every series, and
-  # deploy-fantasy-hockey.yml builds the app's domain from alloy_stage, so a
-  # change here also changes the domain.
+  # single source of the stage. The grafana-cloud/alloy role writes it to
+  # ALLOY_STAGE, which the cloud Alloy config sets as the stage label on every
+  # series, and deploy-fantasy-hockey.yml builds the app's domain from
+  # alloy_stage, so a change here also changes the domain.
   alloy_stage: do_name.split('-')[0]
-  alloy_environment: "'digital-ocean'"

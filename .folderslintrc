@@ -26,7 +26,7 @@
 		"configs-cloud/*/ansible/roles/*/meta",
 		"configs-cloud/*/ansible/roles/*/tasks",
 		"configs-cloud/*/ansible/roles/*/templates",
-		"configs-cloud/*/ansible/templates/*",
+		"configs-cloud/*/ansible/files/*",
 		"configs-cloud/*/ansible/vars",
 		"configs-cloud/*/opentofu",
 		"configs-cloud/*/tests/molecule/**",
