@@ -34,7 +34,7 @@ Infrastructure-as-Code (IaC) repository managing homelab workstations, servers, 
 
 ```bash
 task lint                   # Run all linters (yaml, workflows, filenames, folders, ansible, markdown-links, alloy-homelab, alloy-cloud)
-task format                 # Format all Alloy configs (*.alloy) with alloy fmt (task lint runs it first)
+task fmt                    # Format all Alloy configs (*.alloy) with alloy fmt (task lint runs it first)
 task cleanup                # Clean dev environment
 task docs:run               # Start MkDocs dev server
 task docs:generate          # Regenerate docs (copies index.md → README.md etc.)

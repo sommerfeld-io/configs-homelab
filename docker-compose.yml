@@ -88,7 +88,7 @@ services:
     command: validate configs-cloud/digital-ocean/ansible/files/alloy/config.alloy
     tty: *tty
 
-  # Writes every *.alloy file the way alloy fmt formats it (task format, which
+  # Writes every *.alloy file the way alloy fmt formats it (task fmt, which
   # task lint runs). Runs as the calling user, so rewritten files keep their owner.
   fmt-alloy:
     image: grafana/alloy:v1.22.0

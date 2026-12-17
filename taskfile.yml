@@ -52,7 +52,7 @@ tasks:
 
   # ===============================================================================================
 
-  format:
+  fmt:
     desc: Format all Alloy configs (*.alloy) with alloy fmt
     cmds:
       - docker compose run --rm fmt-alloy
@@ -66,7 +66,7 @@ tasks:
       - task: docs:generate
       - task: cloud:digital-ocean:opentofu:fmt
       - task: grafana-cloud:fmt
-      - task: format
+      - task: fmt
       - task: opentofu:validate
       - for: ['yaml', 'filenames', 'folders', 'ansible', 'opentofu', 'alloy-homelab', 'alloy-cloud', 'workflows']
         cmd: docker compose up lint-{{ .ITEM }} --exit-code-from lint-{{ .ITEM }}
