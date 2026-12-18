@@ -75,14 +75,14 @@ services:
     tty: *tty
 
   lint-alloy-homelab:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.23.0
     volumes: *volumes
     working_dir: *default-workdir
     command: validate configs-homelab/ansible/roles/grafana-cloud/alloy/files/config.alloy
     tty: *tty
 
   lint-alloy-cloud:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.23.0
     volumes: *volumes
     working_dir: *default-workdir
     command: validate configs-cloud/digital-ocean/ansible/files/alloy/config.alloy
@@ -91,7 +91,7 @@ services:
   # Writes every *.alloy file the way alloy fmt formats it (task fmt, which
   # task lint runs). Runs as the calling user, so rewritten files keep their owner.
   fmt-alloy:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.23.0
     volumes: *volumes
     working_dir: *default-workdir
     user: "${UID:-1000}:${GID:-1000}"
