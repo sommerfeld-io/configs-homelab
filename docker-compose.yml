@@ -47,7 +47,7 @@ services:
     tty: *tty
 
   lint-folders:
-    image: sommerfeldio/folderslint:1.1.1
+    image: sommerfeldio/folderslint:1.2.0
     volumes: *volumes
     working_dir: *default-workdir
     command: .
