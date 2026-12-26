@@ -1,20 +1,20 @@
 # Wi-Fi Dashboard
 
-The dashboard "Network / Wi-Fi" shows the Wi-Fi link quality of the homelab nodes, so a Wi-Fi drop can be read against the signal strength and the link errors at that time. It shows the `node_wifi_*` series that the node_exporter `wifi` collector in the homelab Alloy config sends (see the [Alloy role](../homelab/ansible/roles/grafana-cloud/alloy.md), section "Wi-Fi Metrics"). Cloud droplets do not send them.
+The "Wi-Fi" tab of the dashboard "Network / Wifi & Fritz!Box" shows the Wi-Fi link quality of the homelab nodes, so a Wi-Fi drop can be read against the signal strength and the link errors at that time. It shows the `node_wifi_*` series that the node_exporter `wifi` collector in the homelab Alloy config sends (see the [Alloy role](../homelab/ansible/roles/grafana-cloud/alloy.md), section "Wi-Fi Metrics"). Cloud droplets do not send them.
 
 ## Where It Lives
 
-| File                                                                         | What it is                                                 |
-|------------------------------------------------------------------------------|------------------------------------------------------------|
-| `grafana-cloud/manifests/git-sync/homelab-infrastructure/network-wi-fi.json` | The dashboard (schema `dashboard.grafana.app/v2`, `wi-fi`) |
+| File                                                                                    | What it is                                                                                                                         |
+|-----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| `grafana-cloud/manifests/git-sync/homelab-infrastructure/network-wi-fi-and-router.json` | The dashboard (schema `dashboard.grafana.app/v2`, `000000013`), with the tabs "Fritz!Box Status", "Fritz!Box Details" and "Wi-Fi" |
 
-The dashboard is in the Grafana folder `homelab-infrastructure`, next to "Network / FRITZ!Box / Status". It has no folder of its own: Grafana Cloud Free allows 20 Git Sync resources and folders count, so a `network` folder was left out. With this dashboard, Git Sync holds 12 resources (2 folders, 10 dashboards).
+The dashboard is in the Grafana folder `homelab-infrastructure`. The Wi-Fi panels used to be the separate dashboard "Network / Wi-Fi" and were merged into the Fritz!Box dashboard as a third tab, which frees one of the 20 Git Sync resources that Grafana Cloud Free allows.
 
 The manifest was written by hand. It reaches Grafana Cloud through Git Sync once the commit lands on `main`, the branch Git Sync reads; a change on a feature branch shows up only after the merge. Edits made later in the Grafana Cloud UI are written back to this file by Git Sync (see `grafana-cloud/manifests/git-sync/README.md`), which may also rewrite IDs or the formatting on its first sync.
 
 ## Node Variable
 
-The variable "Node" (`instance`) offers every node with `environment="homelab"` that has a `wl*` interface in `node_network_info` (every Wi-Fi interface in the fleet is named `wl*`: `wlan0`, `wlo1`, `wlp9s0`). That series exists independent of the connection, so a node is also offered while it is disconnected. A node without a Wi-Fi interface is not offered. A node with an unused Wi-Fi card (on Ethernet) is offered too, and its panels show "No data". Several nodes or "All" can be selected; every panel then has one line per node and interface.
+The variable "Node" (`instance`) is defined on the "Wi-Fi" tab, not on the dashboard, because only the Wi-Fi panels use it. It offers every node with `environment="homelab"` that has a `wl*` interface in `node_network_info` (every Wi-Fi interface in the fleet is named `wl*`: `wlan0`, `wlo1`, `wlp9s0`). That series exists independent of the connection, so a node is also offered while it is disconnected. A node without a Wi-Fi interface is not offered. A node with an unused Wi-Fi card (on Ethernet) is offered too, and its panels show "No data". Several nodes or "All" can be selected; every panel then has one line per node and interface.
 
 ## Rows
 
