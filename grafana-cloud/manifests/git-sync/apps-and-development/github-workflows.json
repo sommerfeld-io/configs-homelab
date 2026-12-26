@@ -897,7 +897,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "Development / GitHub / Workflows / Overview",
+    "title": "Development / GitHub / Workflows",
     "variables": [
       {
         "kind": "DatasourceVariable",
