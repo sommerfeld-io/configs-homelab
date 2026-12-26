@@ -8,10 +8,12 @@ on:
     paths-ignore:
       - '**.adoc'
       - '**.md'
+      - 'docs/**'
       - '.devcontainer/**'
       - '.github/workflows/dev-environment.yml'
       - '.vscode/**'
       - '.gitkeep'
+      - 'grafana-cloud/manifests/git-sync/**'
   pull_request:
     branches:
       - main
