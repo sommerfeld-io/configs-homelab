@@ -27,7 +27,7 @@
       }
     ],
     "cursorSync": "Off",
-    "description": "Per-repository result ratio, total runs and average run durations for codeql, dev-environment, docs, housekeeping-issues, housekeeping-labels, pipeline and release workflows in the $owner GitHub org.",
+    "description": "Per-repository result ratio, total runs and average run durations for the selected workflow file in the $owner GitHub org.",
     "editable": true,
     "elements": {
       "result-pie": {
@@ -49,7 +49,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "options": {
-                          "workflow": "codeql.yml"
+                          "workflow": "$workflow"
                         },
                         "owner": "$owner",
                         "queryType": "Workflow_Runs",
@@ -64,150 +64,6 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "dev-environment.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "B"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "docs.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "C"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "housekeeping-issues.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "D"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "housekeeping-labels.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "E"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "pipeline.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "F"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "release.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "G"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
                     "hidden": false,
                     "query": {
                       "datasource": {
@@ -216,7 +72,7 @@
                       "group": "__expr__",
                       "kind": "DataQuery",
                       "spec": {
-                        "expression": "SELECT SUM(CASE WHEN conclusion = 'success' THEN 1 ELSE 0 END) AS success, SUM(CASE WHEN conclusion = 'failure' THEN 1 ELSE 0 END) AS failure, SUM(CASE WHEN conclusion = 'cancelled' THEN 1 ELSE 0 END) AS cancelled, SUM(CASE WHEN conclusion = 'timed_out' THEN 1 ELSE 0 END) AS timed_out, SUM(CASE WHEN conclusion = 'skipped' THEN 1 ELSE 0 END) AS skipped FROM (SELECT conclusion, head_branch FROM A UNION ALL SELECT conclusion, head_branch FROM B UNION ALL SELECT conclusion, head_branch FROM C UNION ALL SELECT conclusion, head_branch FROM D UNION ALL SELECT conclusion, head_branch FROM E UNION ALL SELECT conclusion, head_branch FROM F UNION ALL SELECT conclusion, head_branch FROM G) t WHERE head_branch LIKE '${branch}'",
+                        "expression": "SELECT SUM(CASE WHEN conclusion = 'success' THEN 1 ELSE 0 END) AS success, SUM(CASE WHEN conclusion = 'failure' THEN 1 ELSE 0 END) AS failure, SUM(CASE WHEN conclusion = 'cancelled' THEN 1 ELSE 0 END) AS cancelled, SUM(CASE WHEN conclusion = 'timed_out' THEN 1 ELSE 0 END) AS timed_out, SUM(CASE WHEN conclusion = 'skipped' THEN 1 ELSE 0 END) AS skipped FROM A WHERE head_branch LIKE '${branch}'",
                         "type": "sql"
                       },
                       "version": "v0"
@@ -399,7 +255,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "options": {
-                          "workflow": "codeql.yml"
+                          "workflow": "$workflow"
                         },
                         "owner": "$owner",
                         "queryType": "Workflow_Runs",
@@ -414,150 +270,6 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "dev-environment.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "B"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "docs.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "C"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "housekeeping-issues.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "D"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "housekeeping-labels.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "E"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "pipeline.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "F"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": true,
-                    "query": {
-                      "datasource": {
-                        "name": "cfq4tb1lcmarkd"
-                      },
-                      "group": "grafana-github-datasource",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "options": {
-                          "workflow": "release.yml"
-                        },
-                        "owner": "$owner",
-                        "queryType": "Workflow_Runs",
-                        "range": true,
-                        "repository": "$repo"
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "G"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
                     "hidden": false,
                     "query": {
                       "datasource": {
@@ -566,7 +278,7 @@
                       "group": "__expr__",
                       "kind": "DataQuery",
                       "spec": {
-                        "expression": "SELECT COUNT(*) AS total_runs, ROUND(AVG(CASE WHEN status = 'completed' THEN d END), 1) AS avg_all, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'success' THEN d END), 1) AS avg_success, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'failure' THEN d END), 1) AS avg_failure, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'cancelled' THEN d END), 1) AS avg_cancelled, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'timed_out' THEN d END), 1) AS avg_timed_out, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'skipped' THEN d END), 1) AS avg_skipped FROM (SELECT conclusion, status, head_branch, TIMESTAMPDIFF(SECOND, run_started_at, updated_at) AS d FROM A UNION ALL SELECT conclusion, status, head_branch, TIMESTAMPDIFF(SECOND, run_started_at, updated_at) FROM B UNION ALL SELECT conclusion, status, head_branch, TIMESTAMPDIFF(SECOND, run_started_at, updated_at) FROM C UNION ALL SELECT conclusion, status, head_branch, TIMESTAMPDIFF(SECOND, run_started_at, updated_at) FROM D UNION ALL SELECT conclusion, status, head_branch, TIMESTAMPDIFF(SECOND, run_started_at, updated_at) FROM E UNION ALL SELECT conclusion, status, head_branch, TIMESTAMPDIFF(SECOND, run_started_at, updated_at) FROM F UNION ALL SELECT conclusion, status, head_branch, TIMESTAMPDIFF(SECOND, run_started_at, updated_at) FROM G) t WHERE head_branch LIKE '${branch}'",
+                        "expression": "SELECT COUNT(*) AS total_runs, ROUND(AVG(CASE WHEN status = 'completed' THEN d END), 1) AS avg_all, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'success' THEN d END), 1) AS avg_success, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'failure' THEN d END), 1) AS avg_failure, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'cancelled' THEN d END), 1) AS avg_cancelled, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'timed_out' THEN d END), 1) AS avg_timed_out, ROUND(AVG(CASE WHEN status = 'completed' AND conclusion = 'skipped' THEN d END), 1) AS avg_skipped FROM (SELECT conclusion, status, head_branch, TIMESTAMPDIFF(SECOND, run_started_at, updated_at) AS d FROM A) t WHERE head_branch LIKE '${branch}'",
                         "type": "sql"
                       },
                       "version": "v0"
@@ -980,18 +692,18 @@
       {
         "kind": "CustomVariable",
         "spec": {
-          "allowCustomValue": true,
+          "allowCustomValue": false,
           "current": {
             "text": "pipeline.yml",
             "value": "pipeline.yml"
           },
-          "hide": "hideVariable",
+          "hide": "dontHide",
           "includeAll": false,
           "label": "Workflow",
           "multi": false,
-          "name": "workflow_unused",
+          "name": "workflow",
           "options": [],
-          "query": "pipeline.yml,ci.yml,build.yml,deploy.yml,release.yml,codeql.yml",
+          "query": "codeql.yml,dev-environment.yml,docs.yml,housekeeping-issues.yml,housekeeping-labels.yml,pipeline.yml,release.yml",
           "skipUrlSync": false,
           "valuesFormat": "csv"
         }
