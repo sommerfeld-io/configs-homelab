@@ -70,6 +70,14 @@ ansible-playbook configs-homelab/ansible/playbooks/raspi.yml --inventory configs
 
 A new or changed probe target needs `configs-homelab/ansible/playbooks/grafana-agents.yml` instead, because the targets are part of the Alloy config.
 
+## Testing
+
+The Molecule scenario `raspi` runs the real exporter with this role's `blackbox.yml` against a stand-in for Pi-hole:
+
+```bash
+task homelab:molecule:test:raspi
+```
+
 ## Verifying
 
 `probe_success 1` means the probe succeeded:

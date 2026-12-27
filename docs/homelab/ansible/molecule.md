@@ -4,6 +4,12 @@
 
 Scenarios are grouped by role group under `configs-homelab/tests/molecule/{role-group}/molecule/default/`. Run them with `task homelab:molecule:test:<role-group>` (e.g. `task homelab:molecule:test:common`), or all of them at once with `task homelab:molecule:test`. `.github/workflows/assets/find-molecule.sh` lists every folder below `configs-homelab/` with a tracked `molecule/default/molecule.yml`; `task homelab:molecule:test` and the `molecule` job in the CI pipeline both run that list, so a new role group needs no task or matrix entry. The job gates the release stage.
 
+## RasPi scenario
+
+The scenario `raspi` tests the role [RasPi / Blackbox Exporter](roles/raspi/blackbox-exporter.md). The test container cannot run Docker, so converge only writes the deploy files. The verify step then runs the real exporter with the deployed `blackbox.yml`, in the version of the image tag, against a small stand-in for Pi-hole. It checks that the probes succeed when Pi-hole works, and that they fail for a 404, a closed port and a DNS server that does not block. It also checks that every module the fleet Alloy config asks for exists in `blackbox.yml`.
+
+Starting the container, the restart on a config change and the other RasPi roles are not tested.
+
 ## Out of scope: `configs-homelab/ansible/roles/ansible-roles-collection`
 
 The roles in `configs-homelab/ansible/roles/ansible-roles-collection/` are a git submodule and are **not** tested here. That collection is its own repository with its own Molecule test suite, so testing it again from this repo would be redundant.

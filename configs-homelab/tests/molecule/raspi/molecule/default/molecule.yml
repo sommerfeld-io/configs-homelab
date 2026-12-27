@@ -1,0 +1,20 @@
+---
+dependency:
+  name: galaxy
+  options:
+    role-file: "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
+    requirements-file: "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
+# Replaces the platforms of base.yml: the Pis run Ubuntu only.
+platforms:
+  - name: ubuntu-26.04
+    image: ubuntu:26.04
+    pre_build_image: true
+    groups: [ubuntu]
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: "${MOLECULE_SCENARIO_DIRECTORY}/../../../../../ansible/roles/raspi"
+  playbooks:
+    prepare: ../../../prepare.yml
+    converge: converge.yml
+    verify: verify.yml
