@@ -68,9 +68,8 @@ tasks:
       - task: grafana-cloud:fmt
       - task: fmt
       - task: opentofu:validate
-      - for: ['yaml', 'filenames', 'folders', 'ansible', 'opentofu', 'alloy-homelab', 'alloy-cloud', 'workflows', 'markdown']
+      - for: ['yaml', 'filenames', 'folders', 'ansible', 'opentofu', 'alloy-homelab', 'alloy-cloud', 'workflows', 'markdown', 'markdown-links']
         cmd: docker compose up lint-{{ .ITEM }} --exit-code-from lint-{{ .ITEM }}
-      - cmd: docker compose up markdown-links --exit-code-from markdown-links
 
   # ===============================================================================================
 

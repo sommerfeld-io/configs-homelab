@@ -70,7 +70,7 @@ services:
       - "#configs-homelab/ansible/roles/ansible-roles-collection"
     tty: *tty
 
-  markdown-links:
+  lint-markdown-links:
     image: lycheeverse/lychee:latest
     volumes: *volumes
     working_dir: *default-workdir
