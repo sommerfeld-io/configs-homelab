@@ -4548,7 +4548,7 @@
               "transformations": []
             }
           },
-          "description": "Restarts of the connection time in the selected time range, counted as resets of node_wifi_station_connected_seconds_total (it restarts at 0 on every new association). A reconnect, a node reboot, a Wi-Fi driver reload and a return to an access point used earlier in the range all count. A switch to a new access point starts a new series and is not counted; see BSSID in the Connection table. A drop that is still ongoing at the end of the range is not counted; see Connected time. Very short drops between two scrapes can be missed and show only as a dip in Connected time, if at all.",
+          "description": "Restarts of the connection time in the selected time range, counted as resets of node_wifi_station_connected_seconds_total (it restarts at 0 on every new association). A reconnect, a node reboot, a Wi-Fi driver reload and a return to an access point used earlier in the range all count. A switch to a new access point starts a new series and is not counted; see BSSID in the Connection table. A drop that is still ongoing at the end of the range is not counted; the node is then missing from the Connection table. Very short drops between two scrapes can be missed.",
           "id": 202,
           "links": [],
           "title": "Reconnects",
