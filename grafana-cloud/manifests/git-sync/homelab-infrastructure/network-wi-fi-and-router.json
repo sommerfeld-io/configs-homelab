@@ -4932,7 +4932,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (class) (label_replace(count_over_time(count_values by (probe) (\"code\", probe_http_status_code{job=\"integrations/blackbox-exporter\", probe=~\"http-.*\"})[$__interval:30s]), \"class\", \"${1}xx\", \"code\", \"([0-9])[0-9]*\"))",
+                        "expr": "sum by (class) (label_replace(count_over_time(count_values by (probe) (\"code\", probe_http_status_code{job=\"integrations/blackbox-exporter\", probe=\"http-name\"})[$__interval:30s]), \"class\", \"${1}xx\", \"code\", \"([0-9])[0-9]*\"))",
                         "instant": false,
                         "legendFormat": "{{class}}",
                         "range": true
@@ -4949,10 +4949,10 @@
               "transformations": []
             }
           },
-          "description": "Number of HTTP probes per status code, by host name and by IP address together. The admin page answers with 200 after a redirect to the login page. No response covers timeouts, refused connections and failed name resolution.",
+          "description": "Number of HTTP probes by host name per status code class. The admin page answers with 200 after a redirect to the login page. No response covers timeouts, refused connections and failed name resolution.",
           "id": 304,
           "links": [],
-          "title": "Pi-hole HTTP Status Codes",
+          "title": "Pi-hole HTTP Status Codes (by name)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -5147,7 +5147,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=~\"http-.*\"}",
+                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"http-name\"}",
                         "instant": false,
                         "legendFormat": "{{probe}}",
                         "range": true
@@ -5164,10 +5164,10 @@
               "transformations": []
             }
           },
-          "description": "Durations of the HTTP probes by host name and by IP address, as a heatmap over time.",
+          "description": "Durations of the HTTP probes by host name, as a heatmap over time.",
           "id": 305,
           "links": [],
-          "title": "Pi-hole Response Time Distribution",
+          "title": "Pi-hole Response Time Distribution (by name)",
           "vizConfig": {
             "group": "heatmap",
             "kind": "VizConfig",
@@ -6038,6 +6038,336 @@
             "version": "13.4.0-50351026126"
           }
         }
+      },
+      "pihole-latency-ip": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"http-ip\"}",
+                        "legendFormat": "{{probe}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "interval": "30s"
+              },
+              "transformations": []
+            }
+          },
+          "description": "Durations of the HTTP probes by IP address, as a heatmap over time.",
+          "id": 307,
+          "links": [],
+          "title": "Pi-hole Response Time Distribution (by IP)",
+          "vizConfig": {
+            "group": "heatmap",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "scaleDistribution": {
+                      "type": "linear"
+                    }
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "calculate": true,
+                "calculation": {
+                  "xBuckets": {
+                    "mode": "count",
+                    "value": "60"
+                  },
+                  "yBuckets": {
+                    "mode": "size",
+                    "scale": {
+                      "log": 2,
+                      "type": "log"
+                    }
+                  }
+                },
+                "cellGap": 1,
+                "color": {
+                  "exponent": 0.5,
+                  "fill": "dark-blue",
+                  "mode": "scheme",
+                  "reverse": false,
+                  "scale": "exponential",
+                  "scheme": "Blues",
+                  "steps": 64
+                },
+                "exemplars": {
+                  "color": "rgba(255,0,255,0.7)"
+                },
+                "filterValues": {
+                  "le": 1e-9
+                },
+                "legend": {
+                  "placement": "bottom",
+                  "show": true
+                },
+                "rowsFrame": {
+                  "layout": "auto"
+                },
+                "tooltip": {
+                  "mode": "single",
+                  "showColorScale": false,
+                  "yHistogram": false
+                },
+                "yAxis": {
+                  "axisPlacement": "left",
+                  "reverse": false,
+                  "unit": "s"
+                }
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "pihole-status-ip": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (class) (label_replace(count_over_time(count_values by (probe) (\"code\", probe_http_status_code{job=\"integrations/blackbox-exporter\", probe=\"http-ip\"})[$__interval:30s]), \"class\", \"${1}xx\", \"code\", \"([0-9])[0-9]*\"))",
+                        "legendFormat": "{{class}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "interval": "1m"
+              },
+              "transformations": []
+            }
+          },
+          "description": "Number of HTTP probes by IP address per status code class.",
+          "id": 306,
+          "links": [],
+          "title": "Pi-hole HTTP Status Codes (by IP)",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "bars",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "decimals": 0,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "1xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "purple",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "2xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "3xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "4xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "orange",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "5xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "0xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "displayName",
+                        "value": "No response"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "sum"
+                  ],
+                  "displayMode": "table",
+                  "placement": "right",
+                  "showLegend": true,
+                  "sortBy": "Name",
+                  "sortDesc": false
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
       }
     },
     "layout": {
@@ -6201,6 +6531,32 @@
                                   "width": 12,
                                   "x": 12,
                                   "y": 4
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "pihole-status-ip"
+                                  },
+                                  "height": 8,
+                                  "width": 12,
+                                  "x": 0,
+                                  "y": 12
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "pihole-latency-ip"
+                                  },
+                                  "height": 8,
+                                  "width": 12,
+                                  "x": 12,
+                                  "y": 12
                                 }
                               }
                             ]
