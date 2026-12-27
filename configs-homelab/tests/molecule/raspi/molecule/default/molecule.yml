@@ -1,9 +1,4 @@
 ---
-dependency:
-  name: galaxy
-  options:
-    role-file: "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
-    requirements-file: "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
 # Replaces the platforms of base.yml: the Pis run Ubuntu only.
 platforms:
   - name: ubuntu-26.04

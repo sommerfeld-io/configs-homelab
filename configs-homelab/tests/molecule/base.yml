@@ -22,7 +22,6 @@ verifier:
   name: ansible
 scenario:
   test_sequence:
-    - dependency
     - destroy
     - create
     - prepare

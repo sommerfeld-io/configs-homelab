@@ -8,7 +8,10 @@ env:
 
 vars:
   # base.yml by absolute path, so a scenario found anywhere by the find script uses it.
-  MOLECULE_CMD: uvx --with molecule-plugins[docker] --with ansible-core molecule --base-config "{{ .TASKFILE_DIR }}/base.yml"
+  # The package ansible, not ansible-core: it bundles the collections the tests need
+  # (community.docker, community.general, ansible.posix), so nothing is installed from
+  # galaxy.ansible.com and an outage there cannot fail the tests.
+  MOLECULE_CMD: uvx --with molecule-plugins[docker] --with ansible molecule --base-config "{{ .TASKFILE_DIR }}/base.yml"
 
 tasks:
 
