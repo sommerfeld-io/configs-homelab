@@ -62,6 +62,10 @@ A node without a Wi-Fi interface sends no `node_wifi_*` series. A failing collec
 curl -s localhost:12345/api/v0/component/prometheus.exporter.unix.integrations_node_exporter/metrics | grep -E 'collector="wifi"|^node_wifi_'
 ```
 
+## Blackbox Probes
+
+The fleet config scrapes a blackbox exporter as job `integrations/blackbox-exporter`. It finds the container by its name `blackbox-exporter` with Docker discovery, so only the host that runs it (`pi5-0004`) sends series; every other host has an empty target list and sends nothing, not even `up=0`. The probe targets are in `files/config.alloy`, one `discovery.relabel "blackbox_pihole_*"` per target. The label `instance` is the probing host, `probe` the short name of the probe and `target` the probed address. See the role `raspi/blackbox-exporter` for the probes and their modules.
+
 ## Restarts
 
 Alloy restarts through the `Restart Alloy` handler (with a systemd daemon reload), only when the config, the environment file, the systemd override, the GitHub token file, the binary capabilities or the docker group membership changed. A second run with nothing changed restarts nothing.
