@@ -1,0 +1,32 @@
+---
+## See <https://github.com/prometheus/blackbox_exporter/blob/master/CONFIGURATION.md>
+## The probed targets are set in the fleet Alloy config (roles/grafana-cloud/alloy).
+modules:
+
+  # Any 2xx answer after following redirects.
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      follow_redirects: true
+      # The exporter prefers IPv6 by default. The router uses Pi-hole's IPv4 address.
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+
+  # Pi-hole answers a blocked domain with 0.0.0.0. Any other answer means that
+  # DNS works but ad blocking does not.
+  dns_pihole_blocking:
+    prober: dns
+    timeout: 5s
+    dns:
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      query_name: doubleclick.net
+      query_type: A
+      valid_rcodes:
+        - NOERROR
+      validate_answer_rrs:
+        fail_if_not_matches_regexp:
+          - '\sA\s+0\.0\.0\.0$'

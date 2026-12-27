@@ -126,6 +126,7 @@ Until Story 6.3 is done, a merged change under `configs-cloud/` reaches DigitalO
 | `docker-compose` | `configs-homelab/ansible/roles/common/taskfile-dev/files/docker-stacks/portainer`                                  |
 | `docker-compose` | `configs-homelab/ansible/roles/grafana-cloud/exporters/files` (cAdvisor on the homelab nodes and on the droplet)   |
 | `docker-compose` | `configs-homelab/ansible/roles/media/jellyfin/files`                                                               |
+| `docker-compose` | `configs-homelab/ansible/roles/raspi/blackbox-exporter/files`                                                      |
 | `docker-compose` | `configs-homelab/ansible/roles/raspi/fritz-box-exporter/files`                                                     |
 | `docker-compose` | `configs-homelab/ansible/roles/raspi/pihole/files`                                                                 |
 | `docker-compose` | `configs-cloud/digital-ocean/ansible/roles/fantasy-hockey/files` (the fantasy hockey app and Caddy on the droplet) |

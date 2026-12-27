@@ -1,0 +1,95 @@
+# Role: RasPi / Blackbox Exporter
+
+This role deploys the [Prometheus blackbox exporter](https://github.com/prometheus/blackbox_exporter) as a Docker Compose service on `pi5-0004`. It checks from the outside whether [Pi-hole](https://pi-hole.net) on `pi4-0002` answers over HTTP and whether its DNS still blocks ads.
+
+The exporter runs on another node than Pi-hole on purpose. On `pi4-0002` a probe of its own IP address would never cross the Wi-Fi, so the probe would stay green while the node is unreachable for everyone else.
+
+`files/docker-compose.yml` and `files/blackbox.yml` are plain, static files (no Ansible templating) copied to `{{ raspi_blackbox_exporter_path }}`. The stack restarts when one of them changed. The role checks that the exporter itself serves metrics, not that Pi-hole is up, so a Pi-hole outage does not fail the deployment.
+
+## Overview
+
+```kroki-mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}, "theme": "base", "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px", "primaryColor": "#dbe9f4", "primaryTextColor": "#1b1b1b", "primaryBorderColor": "#5b8db8", "lineColor": "#8a8a8a", "clusterBkg": "#f4f4f4", "clusterBorder": "#8a8a8a", "titleColor": "#1b1b1b", "edgeLabelBackground": "#ffffff"}}}%%
+flowchart TB
+    subgraph pi5["pi5-0004"]
+        alloy["Grafana Alloy"]
+        blackbox["Blackbox exporter<br/>port 9115"]
+    end
+
+    router["FRITZ!Box<br/>name resolution"]
+
+    subgraph pi4["pi4-0002"]
+        web["Pi-hole admin<br/>port 80"]
+        dns["Pi-hole DNS<br/>port 53"]
+    end
+
+    subgraph cloud["Grafana Cloud"]
+        prom["Prometheus"]
+        dashboard["Dashboard<br/>Network / Wifi & Fritz!Box"]
+    end
+
+    alloy -->|"scrapes /probe<br/>every 30s"| blackbox
+    blackbox -.->|"name lookup<br/>for http-name"| router
+    blackbox -->|"http-name<br/>HTTP by name"| web
+    blackbox -->|"http-ip<br/>HTTP by IP"| web
+    blackbox -->|"dns-ip<br/>blocked domain"| dns
+    alloy -->|"sends<br/>probe results"| prom
+    prom --> dashboard
+```
+
+Alloy starts each probe: it asks the exporter on the same node to probe one target, reads the result from the answer and sends it to Grafana Cloud. The exporter itself sends nothing to Grafana Cloud.
+
+## Probes
+
+`files/blackbox.yml` defines how to probe (the modules). What to probe is set in the fleet-wide Alloy config (`configs-homelab/ansible/roles/grafana-cloud/alloy`, `files/config.alloy`), which scrapes the exporter every 30 seconds as job `integrations/blackbox-exporter`:
+
+| Label `probe` | Target                             | Module                | Succeeds when                                                 |
+|---------------|------------------------------------|-----------------------|---------------------------------------------------------------|
+| `http-name`   | `http://pi4-0002.fritz.box/admin/` | `http_2xx`            | the admin page answers with 2xx after redirects               |
+| `http-ip`     | `http://192.168.178.22/admin/`     | `http_2xx`            | same, without name resolution                                 |
+| `dns-ip`      | `192.168.178.22:53`                | `dns_pihole_blocking` | the A record of the blocked domain `doubleclick.net` is `0.0.0.0` |
+
+The FRITZ!Box uses Pi-hole by IP address, so the two IP probes are closest to what the network depends on. Pi-hole answers `/` with `404`, therefore the HTTP probes use `/admin/`. All probes use IPv4.
+
+Alloy finds the exporter with Docker discovery by the container name `blackbox-exporter`. Only the host that runs the container scrapes it; other hosts send no series for this job, not even `up=0`, and log no errors.
+
+The results are shown in the dashboard Network / Wifi & Fritz!Box, tab "Fritz!Box Status", row "Pi-hole HTTP & DNS Status".
+
+## Limits
+
+- When the exporter or `pi5-0004` is down, the series stop instead of dropping to `0`. The dashboard shows a gap, and the uptime percentage does not count that time.
+- When `pi5-0004` itself loses its network connection, all probes fail although Pi-hole is fine. Check the tab "Wi-Fi" of the same dashboard for `pi5-0004`.
+- During a Pi-hole outage `pi5-0004` may be unable to resolve the Grafana Cloud host names. The results then reach Grafana Cloud late.
+- Disabling blocking in Pi-hole on purpose, or allowing `doubleclick.net`, turns the DNS probe red.
+
+## Running the role
+
+```bash
+ansible-playbook configs-homelab/ansible/playbooks/raspi.yml --inventory configs-homelab/ansible/hosts.yml --limit pi5-0004.fritz.box --tags blackbox-exporter --ask-become-pass --ask-vault-pass
+```
+
+A new or changed probe target needs `configs-homelab/ansible/playbooks/grafana-agents.yml` instead, because the targets are part of the Alloy config.
+
+## Verifying
+
+`probe_success 1` means the probe succeeded:
+
+```bash
+curl -s 'http://pi5-0004.fritz.box:9115/probe?module=http_2xx&target=http://pi4-0002.fritz.box/admin/' | grep ^probe_success
+curl -s 'http://pi5-0004.fritz.box:9115/probe?module=http_2xx&target=http://192.168.178.22/admin/' | grep ^probe_success
+curl -s 'http://pi5-0004.fritz.box:9115/probe?module=dns_pihole_blocking&target=192.168.178.22:53' | grep ^probe_success
+```
+
+In Grafana Explore, `probe_success{job="integrations/blackbox-exporter"}` returns three series with `instance="pi5-0004"`.
+
+## Default Variables
+
+| Variable                       | Default                  | Description                                 |
+|--------------------------------|--------------------------|---------------------------------------------|
+| `raspi_blackbox_exporter_path` | `/opt/blackbox-exporter` | Path where the compose file is deployed     |
+
+## Required Variables
+
+| Variable       | Description                                                          |
+|----------------|----------------------------------------------------------------------|
+| `default_user` | The user that owns the deploy directory and compose file on the node |

@@ -62,6 +62,14 @@ updates:
     registries:
       - dockerhub
       - dhi
+    directory: configs-homelab/ansible/roles/raspi/blackbox-exporter/files
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker-compose
+    registries:
+      - dockerhub
+      - dhi
     directory: configs-homelab/ansible/roles/raspi/fritz-box-exporter/files
     schedule:
       interval: weekly

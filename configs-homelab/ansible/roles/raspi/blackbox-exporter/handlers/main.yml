@@ -1,0 +1,5 @@
+---
+- name: RasPi  ----  Blackbox Exporter  ----  Restart stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ raspi_blackbox_exporter_path }}"
+    state: restarted

@@ -11,7 +11,7 @@ The Raspberry Pi fleet consists of multiple Raspberry Pi devices that handle ded
 | `pi4-0005`   | RasPi 4B | 8GB | 32GB microSD  | -                                |
 | `pi4-0002`   | RasPi 4B | 8GB | 64GB microSD  | Pi-hole, FRITZ!Box exporter      |
 | `pi4-0006`   | RasPi 4B | 8GB | 32GB microSD  | -                                |
-| `pi5-0004`   | RasPi 5  | 8GB | 128GB microSD | -                                |
+| `pi5-0004`   | RasPi 5  | 8GB | 128GB microSD | Blackbox exporter (Pi-hole)      |
 
 Workstations and Raspberry Pi nodes are organized in a "DeskPi RackMate T0", a compact 10-inch rack system. This setup keeps all devices securely mounted and easily accessible.
 
