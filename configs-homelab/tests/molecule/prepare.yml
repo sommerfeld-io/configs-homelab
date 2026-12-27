@@ -15,8 +15,10 @@
       ansible.builtin.raw: sed -i 's/^DownloadUser/#DownloadUser/' /etc/pacman.conf
       changed_when: false
 
+    # With a full upgrade (-u): the image can be older than the mirrors, and Arch does
+    # not support installing a new package on top of old ones.
     - name: Install python3
-      ansible.builtin.raw: pacman -Sy --noconfirm python
+      ansible.builtin.raw: pacman -Syu --noconfirm python
       changed_when: false
 
 - name: Prepare (all hosts)
