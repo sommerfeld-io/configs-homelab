@@ -42,3 +42,7 @@ The secrets and the reserved IP are not role defaults. `deploy-fantasy-hockey.ym
 | `fantasy_hockey_gmail_refresh_token` | OAuth refresh token for the `gmail.send` scope                                                                     |
 | `fantasy_hockey_gmail_sender`        | Gmail address the login codes are sent from: the account that authorized the refresh token, or a Send-as alias     |
 | `fantasy_hockey_players`             | Players seeded into the data file (list of `id`, `name`, `email`)                                                  |
+
+## Requirements
+
+- Minimum Ansible version: `2.16` (`min_ansible_version` in `meta/main.yml`)

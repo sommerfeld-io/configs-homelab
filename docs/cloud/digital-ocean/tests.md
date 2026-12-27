@@ -21,7 +21,7 @@ configs-cloud/digital-ocean/tests/molecule/
 | `task cloud:molecule:test`        | Run every scenario `find-molecule-cloud.sh` lists      |
 | `task cloud:molecule:test:<role>` | Run one scenario, e.g. `task cloud:molecule:test:motd` |
 
-Each scenario runs dependency, destroy, create, prepare, converge, idempotence, verify and destroy. Molecule runs through `uvx`, so it needs Docker and `uv` but no local Molecule install. The collections come from the pinned `configs-cloud/digital-ocean/ansible/requirements.yml`, the same file provisioning uses.
+Each scenario runs destroy, create, prepare, converge, idempotence, verify and destroy. Molecule runs through `uvx`, so it needs Docker and `uv` but no local Molecule install. The collections come with the Python package `ansible`, so the tests install nothing from Ansible Galaxy. Provisioning does not use them: it installs the versions pinned in `configs-cloud/digital-ocean/ansible/requirements.yml`, which can differ from the tested ones.
 
 ## Test Container
 

@@ -52,7 +52,7 @@ Every station series carries the labels `device` (the interface, e.g. `wlan0`) a
 | `node_wifi_station_info`                      | Labels `device`, `ssid`, `bssid` and `mode`, value `1`       |
 | `node_wifi_interface_frequency_hertz`         | Channel frequency of the interface                           |
 
-The SSID and the access points' MAC addresses (`bssid`, `mac_address`) are sent to Grafana Cloud as labels. This is on purpose: `prometheus.relabel "integrations_node_exporter"` neither drops nor hashes them, and the Network / Wi-Fi dashboard shows the SSID and BSSID. Each roam to another access point starts a new set of station series under the new `mac_address` and `bssid`.
+The SSID and the access points' MAC addresses (`bssid`, `mac_address`) are sent to Grafana Cloud as labels. This is on purpose: `prometheus.relabel "integrations_node_exporter"` neither drops nor hashes them, and the dashboard Network / Wifi & Fritz!Box shows the SSID and BSSID. Each roam to another access point starts a new set of station series under the new `mac_address` and `bssid`.
 
 A node without a Wi-Fi interface sends no `node_wifi_*` series. A failing collector logs `collector failed` with `collector=wifi` at level `error` in the Alloy log (systemd journal, also in Loki). When the kernel has no nl80211 (no Wi-Fi driver loaded) or access is denied, the collector returns no data instead and logs only at debug level.
 
@@ -61,6 +61,10 @@ A node without a Wi-Fi interface sends no `node_wifi_*` series. A failing collec
 ```bash
 curl -s localhost:12345/api/v0/component/prometheus.exporter.unix.integrations_node_exporter/metrics | grep -E 'collector="wifi"|^node_wifi_'
 ```
+
+## Blackbox Probes
+
+The fleet config scrapes a blackbox exporter as job `integrations/blackbox-exporter`. It finds the container by its name `blackbox-exporter` with Docker discovery, so only the host that runs it (`pi5-0004`) sends series; every other host has an empty target list and sends nothing, not even `up=0`. The probe targets are in `files/config.alloy`, one `discovery.relabel "blackbox_pihole_*"` per target. The label `instance` is the probing host, `probe` the short name of the probe and `target` the probed address. See the role `raspi/blackbox-exporter` for the probes and their modules.
 
 ## Restarts
 
@@ -122,3 +126,7 @@ See <https://grafana.com/orgs/sommerfeldio/access-policies> for an overview of a
 | **Node Exporter** (metrics) | `node_scrape_collector_.+` metrics (internal scrape bookkeeping)             |
 | **Docker logs** (logs)      | VS Code dev containers and short-lived linter containers                     |
 | **cAdvisor** (metrics)      | VS Code dev containers, linter containers, and non-allow-listed metric names | -->
+
+## Requirements
+
+- Minimum Ansible version: `2.22.0` (`min_ansible_version` in `meta/main.yml`)

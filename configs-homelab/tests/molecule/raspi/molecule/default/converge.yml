@@ -1,0 +1,13 @@
+---
+# Only the deploy files (tasks_from: files): the container cannot run Docker.
+# verify.yml runs the exporter without Docker, with the deployed config.
+- name: Converge
+  hosts: all
+  vars:
+    default_user: molecule
+  tasks:
+
+    - name: Write the deploy files of the blackbox exporter
+      ansible.builtin.include_role:
+        name: blackbox-exporter
+        tasks_from: files

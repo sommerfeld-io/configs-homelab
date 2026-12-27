@@ -1,9 +1,4 @@
 ---
-dependency:
-  name: galaxy
-  options:
-    role-file: "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
-    requirements-file: "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
 # Ubuntu only: nmap 7.992 (Arch Linux, 2026-10) rejects every --top-ports value
 # ("--top-ports should be an integer between 1 and 65535"), so the service_detection
 # role fails there. Add archlinux-base back once Arch ships a fixed nmap.

@@ -1,0 +1,44 @@
+---
+# Own file, so that the Molecule scenario can run it without Docker. Imported, not
+# included: the tag blackbox-exporter reaches the tasks in it.
+- name: RasPi  ----  Blackbox Exporter  ----  Write the deploy files
+  ansible.builtin.import_tasks: files.yml
+
+- name: RasPi  ----  Blackbox Exporter  ----  Start containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ raspi_blackbox_exporter_path }}"
+    state: present
+    pull: always
+    wait: true
+
+- name: RasPi  ----  Blackbox Exporter  ----  Notify restart handler on config change
+  ansible.builtin.debug:
+    msg: Config changed, stack will be restarted
+  changed_when: >-
+    raspi_blackbox_exporter_compose_file.changed or raspi_blackbox_exporter_config_file.changed
+  notify: RasPi  ----  Blackbox Exporter  ----  Restart stack
+
+- name: RasPi  ----  Blackbox Exporter  ----  Apply pending stack restart
+  ansible.builtin.meta: flush_handlers
+
+- name: RasPi  ----  Blackbox Exporter  ----  Wait for exporter readiness
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9115/-/healthy
+  register: raspi_blackbox_exporter_ready_probe
+  until: raspi_blackbox_exporter_ready_probe.status == 200
+  retries: 12
+  delay: 5
+
+- name: RasPi  ----  Blackbox Exporter  ----  Verify metrics endpoint
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9115/metrics
+    return_content: true
+  register: raspi_blackbox_exporter_metrics_probe
+
+# Checks the exporter only, not Pi-hole: a Pi-hole outage must not fail the deploy.
+- name: RasPi  ----  Blackbox Exporter  ----  Assert exporter metrics are present
+  ansible.builtin.assert:
+    that:
+      - "'blackbox_exporter_build_info' in raspi_blackbox_exporter_metrics_probe.content"
+    fail_msg: blackbox-exporter /metrics did not return expected series
+    success_msg: blackbox-exporter is serving metrics

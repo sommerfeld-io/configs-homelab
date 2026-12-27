@@ -12,3 +12,7 @@ The role has no Molecule scenario: `swapon` needs a privileged container, and te
 |---------------------|-------------|---------------------------------|
 | `swap_file_path`    | `/swapfile` | Path of the swap file           |
 | `swap_file_size_mb` | `1024`      | Size of the swap file in MiB    |
+
+## Requirements
+
+- Minimum Ansible version: `2.22.0` (`min_ansible_version` in `meta/main.yml`)

@@ -17,6 +17,16 @@ Pi-hole runs as a Docker Compose service on `pi4-0002.fritz.box`, deployed by th
 Metrics and logs can also be inspected without SSH access, via Grafana Cloud:
 
 - [Pi-hole overview dashboard](https://sommerfeldio.grafana.net/d/services-pihole-overview/services-pi-hole-overview?from=now-6h&to=now&timezone=browser)
+- [Network dashboard](https://sommerfeldio.grafana.net/d/000000013), tab "Fritz!Box Status", row "Pi-hole HTTP & DNS Status": probes of Pi-hole from `pi5-0004` ([RasPi / Blackbox Exporter](../../homelab/ansible/roles/raspi/blackbox-exporter.md)). Read the probe status like this:
+
+| HTTP by name | HTTP by IP | DNS blocking | Look at                                                                                                        |
+|--------------|------------|--------------|----------------------------------------------------------------------------------------------------------------|
+| Down         | Down       | Down         | `pi4-0002` itself, its Wi-Fi connection, or the Pi-hole container. Also check that `pi5-0004` itself is online |
+| Down         | Up         | Up           | Name resolution of `pi4-0002.fritz.box` at the FRITZ!Box                                                       |
+| Up           | Up         | Down         | Pi-hole's DNS, or blocking switched off                                                                        |
+| Down         | Down       | Up           | Pi-hole's web server; DNS and ad blocking still work                                                           |
+| No data      | No data    | No data      | The blackbox exporter, `pi5-0004`, or its connection to Grafana Cloud                                          |
+
 - Explore, with datasource `grafanacloud-sommerfeldio-logs` and query:
 
 ```logql

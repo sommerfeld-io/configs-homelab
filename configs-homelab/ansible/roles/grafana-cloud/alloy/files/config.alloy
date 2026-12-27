@@ -538,6 +538,134 @@ prometheus.scrape "integrations_pihole_exporter" {
 }
 
 /*
+ * Blackbox probes of Pi-hole - blackbox-exporter runs on one Pi (raspi/blackbox-exporter
+ * role), not on the Pi-hole host. Docker discovery finds the container by name, so
+ * only the host that runs it scrapes it. On every other host the target list is
+ * empty: no scrape, no up=0.
+ */
+discovery.docker "blackbox_exporter" {
+	host = "unix:///var/run/docker.sock"
+
+	filter {
+		name   = "name"
+		values = ["blackbox-exporter"]
+	}
+}
+
+discovery.relabel "blackbox_exporter" {
+	targets = discovery.docker.blackbox_exporter.targets
+
+	// One target per container port and network: keep the exporter port only.
+	rule {
+		source_labels = ["__meta_docker_port_private"]
+		regex         = "9115"
+		action        = "keep"
+	}
+
+	rule {
+		target_label = "__metrics_path__"
+		replacement  = "/probe"
+	}
+
+	rule {
+		target_label = "instance"
+		replacement  = constants.hostname
+	}
+
+	rule {
+		target_label = "job"
+		replacement  = "integrations/blackbox-exporter"
+	}
+}
+
+// Pi-hole answers / with 404, /admin/ redirects to the login page (200).
+discovery.relabel "blackbox_pihole_http_name" {
+	targets = discovery.relabel.blackbox_exporter.output
+
+	rule {
+		target_label = "__param_module"
+		replacement  = "http_2xx"
+	}
+
+	rule {
+		target_label = "__param_target"
+		replacement  = "http://pi4-0002.fritz.box/admin/"
+	}
+
+	rule {
+		target_label = "target"
+		replacement  = "http://pi4-0002.fritz.box/admin/"
+	}
+
+	rule {
+		target_label = "probe"
+		replacement  = "http-name"
+	}
+}
+
+// The router uses Pi-hole by IP, not by name.
+discovery.relabel "blackbox_pihole_http_ip" {
+	targets = discovery.relabel.blackbox_exporter.output
+
+	rule {
+		target_label = "__param_module"
+		replacement  = "http_2xx"
+	}
+
+	rule {
+		target_label = "__param_target"
+		replacement  = "http://192.168.178.22/admin/"
+	}
+
+	rule {
+		target_label = "target"
+		replacement  = "http://192.168.178.22/admin/"
+	}
+
+	rule {
+		target_label = "probe"
+		replacement  = "http-ip"
+	}
+}
+
+discovery.relabel "blackbox_pihole_dns_ip" {
+	targets = discovery.relabel.blackbox_exporter.output
+
+	rule {
+		target_label = "__param_module"
+		replacement  = "dns_pihole_blocking"
+	}
+
+	rule {
+		target_label = "__param_target"
+		replacement  = "192.168.178.22:53"
+	}
+
+	rule {
+		target_label = "target"
+		replacement  = "192.168.178.22:53"
+	}
+
+	rule {
+		target_label = "probe"
+		replacement  = "dns-ip"
+	}
+}
+
+prometheus.scrape "integrations_blackbox_exporter" {
+	targets = array.concat(
+		discovery.relabel.blackbox_pihole_http_name.output,
+		discovery.relabel.blackbox_pihole_http_ip.output,
+		discovery.relabel.blackbox_pihole_dns_ip.output,
+	)
+	forward_to = [prometheus.remote_write.metrics_service.receiver]
+	job_name   = "integrations/blackbox-exporter"
+
+	scrape_interval = "30s"
+	scrape_timeout  = "10s"
+}
+
+/*
  * Pi-hole DNS query log - the raspi/pihole role bind-mounts /var/log/pihole to
  * /opt/pihole/logs and gives the alloy user read access. On hosts
  * without the file, nothing is tailed.

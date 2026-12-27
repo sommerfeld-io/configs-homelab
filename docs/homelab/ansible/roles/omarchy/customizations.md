@@ -79,3 +79,7 @@ The following variables are optional and have default values:
 | `{{ customizations_github_theme_name }}`        | Name of the installed theme (the target directory under `~/.config/omarchy/themes/`)  | `github-dark`     |
 | `{{ customizations_default_browser }}`          | Desktop file (`xdg-settings`/`mimeapps.list` entry) set as the system default browser | `firefox.desktop` |
 | `{{ customizations_file_manager_show_hidden }}` | Whether the file manager (and GTK file dialogs) show hidden files in every folder     | `true`            |
+
+## Requirements
+
+- Minimum Ansible version: `2.22.0` (`min_ansible_version` in `meta/main.yml`)

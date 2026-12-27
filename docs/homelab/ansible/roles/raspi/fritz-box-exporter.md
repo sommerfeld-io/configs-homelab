@@ -6,6 +6,35 @@ This role deploys [`sberk42/fritzbox_exporter`](https://github.com/sberk42/fritz
 
 Metrics themselves are **not** shipped by a dedicated Alloy instance in this stack — this exporter is scraped by the homelab's existing, single, fleet-wide Alloy agent (`configs-homelab/ansible/roles/grafana-cloud/alloy`), which already runs on every host including `pi4-0002`. A static `localhost:9042` scrape target was added to that shared, static `files/config.alloy`, following the exact same convention already used for the Ollama integration: the same config goes to every host, and on hosts other than `pi4-0002` the target simply reports `up=0` — no errors. See that role's config for details.
 
+## Overview
+
+```kroki-mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}, "theme": "base", "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px", "primaryColor": "#dbe9f4", "primaryTextColor": "#1b1b1b", "primaryBorderColor": "#5b8db8", "lineColor": "#8a8a8a", "clusterBkg": "#f4f4f4", "clusterBorder": "#8a8a8a", "titleColor": "#1b1b1b", "edgeLabelBackground": "#ffffff"}}}%%
+flowchart TB
+    subgraph pi4["pi4-0002"]
+        alloy["Grafana Alloy"]
+        exporter["FRITZ!Box exporter<br/>port 9042"]
+    end
+
+    subgraph box["FRITZ!Box 6591 Cable (fritz.box)"]
+        upnp["UPnP / TR-064<br/>port 49000"]
+        lua["data.lua<br/>port 80"]
+    end
+
+    subgraph cloud["Grafana Cloud"]
+        prom["Prometheus"]
+        dashboard["Dashboard<br/>Network / Wifi & Fritz!Box"]
+    end
+
+    alloy -->|"scrapes /metrics<br/>every 30s"| exporter
+    exporter -->|"WAN traffic,<br/>uptime, hosts"| upnp
+    exporter -->|"DOCSIS, CPU,<br/>RAM, energy"| lua
+    alloy -->|"sends<br/>metrics"| prom
+    prom --> dashboard
+```
+
+Alloy scrapes the exporter on the same node. The exporter reads the values from the FRITZ!Box, and Alloy sends them to Grafana Cloud. The exporter itself sends nothing to Grafana Cloud.
+
 ## Manual prerequisites
 
 ### 1. FRITZ!Box
@@ -57,3 +86,7 @@ ansible-playbook configs-homelab/ansible/playbooks/raspi.yml --limit pi4-0002.fr
 | `default_user`      | The user that owns the deploy directory and compose file on the node                             |
 | `fritzbox_username` | FRITZ!Box user created above; loaded from `configs-homelab/ansible/host_vars/pi4-0002/fritz-box-vault.yml`     |
 | `fritzbox_password` | Password for `fritzbox_username`; loaded from `configs-homelab/ansible/host_vars/pi4-0002/fritz-box-vault.yml` |
+
+## Requirements
+
+- Minimum Ansible version: `2.16` (`min_ansible_version` in `meta/main.yml`)

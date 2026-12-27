@@ -31,3 +31,7 @@ The following variables are optional and have default values:
 | Variable                                          | Description                          | Default                                              |
 |---------------------------------------------------|--------------------------------------|------------------------------------------------------|
 | `{{ omarchy_monitor_config_hypr_monitors_file }}` | Path to the Hyprland monitors config | `/home/{{ default_user }}/.config/hypr/monitors.lua` |
+
+## Requirements
+
+- Minimum Ansible version: `2.16` (`min_ansible_version` in `meta/main.yml`)

@@ -1,0 +1,149 @@
+---
+- name: Verify the blackbox exporter
+  hosts: all
+  gather_facts: true
+  # The role's own deploy path, so the test follows it.
+  vars_files:
+    - ../../../../../ansible/roles/raspi/blackbox-exporter/defaults/main.yml
+  vars:
+    deploy_dir: "{{ raspi_blackbox_exporter_path }}"
+    exporter_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
+  tasks:
+
+    # ----- Deployed files -----
+
+    - name: Read the deploy files
+      ansible.builtin.stat:
+        path: "{{ deploy_dir }}/{{ item }}"
+      loop:
+        - .
+        - docker-compose.yml
+        - blackbox.yml
+      register: deploy_files
+
+    - name: Assert owners and modes
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == 'molecule'
+          - item.stat.mode == ('0755' if item.item == '.' else '0644')
+      loop: "{{ deploy_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Read docker-compose.yml
+      ansible.builtin.slurp:
+        src: "{{ deploy_dir }}/docker-compose.yml"
+      register: compose_file
+
+    - name: Read blackbox.yml
+      ansible.builtin.slurp:
+        src: "{{ deploy_dir }}/blackbox.yml"
+      register: blackbox_file
+
+    - name: Parse the deployed files and the fleet Alloy config
+      ansible.builtin.set_fact:
+        service: "{{ (compose_file.content | b64decode | from_yaml).services['blackbox-exporter'] }}"
+        modules: "{{ (blackbox_file.content | b64decode | from_yaml).modules.keys() | list }}"
+        # playbook_dir is the scenario directory, 5 levels below configs-homelab.
+        alloy_config: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../../../ansible/roles/grafana-cloud/alloy/files/config.alloy') }}"
+
+    # ----- What the fleet Alloy relies on -----
+
+    - name: Assert Alloy finds the container by name and port
+      ansible.builtin.assert:
+        that:
+          - service.container_name == 'blackbox-exporter'
+          - service.ports == ['9115:9115']
+          - >-
+            ('values = ["' ~ service.container_name ~ '"]') in alloy_config
+
+    - name: Assert every module Alloy asks for is defined
+      vars:
+        alloy_modules: "{{ alloy_config | regex_findall('\"__param_module\"\\s+replacement\\s*=\\s*\"([^\"]+)\"') }}"
+      ansible.builtin.assert:
+        that:
+          - alloy_modules | length > 0
+          - alloy_modules | difference(modules) | length == 0
+
+    # ----- The real exporter with the deployed config -----
+
+    - name: Install the CA certificates for the download
+      ansible.builtin.apt:
+        name: ca-certificates
+        state: present
+
+    # The version of the image tag (without a suffix such as -distroless), so a new
+    # image version is tested as well.
+    - name: Download the exporter
+      vars:
+        version: "{{ service.image | regex_search('(?<=:v)[0-9.]+') }}"
+        release: "https://github.com/prometheus/blackbox_exporter/releases/download/v{{ version }}"
+      ansible.builtin.get_url:
+        url: "{{ release }}/blackbox_exporter-{{ version }}.linux-{{ exporter_arch }}.tar.gz"
+        checksum: "sha256:{{ release }}/sha256sums.txt"
+        dest: /tmp/blackbox_exporter.tar.gz
+        mode: u=rw,g=r,o=r
+      register: download
+      until: download is succeeded
+      retries: 3
+      delay: 5
+
+    - name: Unpack the exporter
+      ansible.builtin.unarchive:
+        src: /tmp/blackbox_exporter.tar.gz
+        dest: /usr/local/bin
+        remote_src: true
+        extra_opts: [--strip-components=1]
+
+    - name: Check the config
+      ansible.builtin.command: blackbox_exporter --config.check --config.file={{ deploy_dir }}/blackbox.yml
+      changed_when: false
+
+    - name: Copy the Pi-hole stub
+      ansible.builtin.copy:
+        src: files/stubs/pihole.py
+        dest: /tmp/pihole.py
+        mode: u=rw,g=r,o=r
+
+    - name: Start the Pi-hole stub and the exporter
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - python3 /tmp/pihole.py
+        - blackbox_exporter --config.file={{ deploy_dir }}/blackbox.yml
+      async: 300
+      poll: 0
+      changed_when: false
+
+    - name: Wait for the stub and the exporter
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: "{{ item }}"
+        timeout: 30
+      loop: [8080, 9115]
+
+    - name: Probe the stub
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:9115/probe?module={{ item.module }}&target={{ item.target }}"
+        return_content: true
+      register: probes
+      loop:
+        - {name: admin page, module: http_2xx, target: "http://127.0.0.1:8080/admin/", success: 1, code: 200}
+        - {name: page not found, module: http_2xx, target: "http://127.0.0.1:8080/", success: 0, code: 404}
+        - {name: nothing listens, module: http_2xx, target: "http://127.0.0.1:1/", success: 0, code: 0}
+        - {name: domain blocked, module: dns_pihole_blocking, target: "127.0.0.1:5301", success: 1}
+        - {name: domain not blocked, module: dns_pihole_blocking, target: "127.0.0.1:5302", success: 0}
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Assert the probe results
+      ansible.builtin.assert:
+        that:
+          - ('probe_success ' ~ item.item.success) in item.content.split('\n')
+          - >-
+            item.item.code is not defined or
+            ('probe_http_status_code ' ~ item.item.code) in item.content.split('\n')
+        fail_msg: "Unexpected result for: {{ item.item.name }}"
+      loop: "{{ probes.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"

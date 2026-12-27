@@ -1,0 +1,8 @@
+---
+galaxy_info:
+  role_name: alloy
+  description: Installs and configures Grafana Alloy to send telemetry data to Grafana Cloud
+  author: sommerfeld-io
+  license: MIT
+  min_ansible_version: "2.22.0"
+dependencies: []

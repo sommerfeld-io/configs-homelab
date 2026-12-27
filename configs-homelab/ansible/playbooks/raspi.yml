@@ -101,6 +101,25 @@
       tags:
         - fritz-box-exporter
 
+# Probes Pi-hole on pi4-0002. Runs on another node on purpose, so that the probes
+# cross the network and also fail when pi4-0002 drops off the Wi-Fi.
+- name: Install and configure pi5-0004 specifics
+  hosts: pi5-0004.fritz.box
+  gather_facts: true
+  become: true
+  vars_files:
+    - ../vars/main.yml
+    - ../vars/raspi.yml
+  tasks:
+    # apply: a tag on include_role alone selects only the include, not the role's tasks.
+    - ansible.builtin.include_role:
+        name: ../roles/raspi/blackbox-exporter
+        apply:
+          tags:
+            - blackbox-exporter
+      tags:
+        - blackbox-exporter
+
 # The fantasy hockey app moved to the DigitalOcean droplet
 # (configs-cloud/digital-ocean/ansible/playbooks/deploy-fantasy-hockey.yml).
 # This play removes the old deployment from pi4-0002. Run it only after the app
