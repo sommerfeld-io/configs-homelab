@@ -1,29 +1,8 @@
 ---
-- name: RasPi  ----  Blackbox Exporter  ----  Create deploy directory
-  ansible.builtin.file:
-    path: "{{ raspi_blackbox_exporter_path }}"
-    state: directory
-    owner: "{{ default_user }}"
-    group: "{{ default_user }}"
-    mode: u=rwx,g=rx,o=rx
-
-- name: RasPi  ----  Blackbox Exporter  ----  Copy docker-compose.yml
-  ansible.builtin.copy:
-    src: files/docker-compose.yml
-    dest: "{{ raspi_blackbox_exporter_path }}/docker-compose.yml"
-    owner: "{{ default_user }}"
-    group: "{{ default_user }}"
-    mode: u=rw,g=r,o=r
-  register: raspi_blackbox_exporter_compose_file
-
-- name: RasPi  ----  Blackbox Exporter  ----  Copy blackbox.yml
-  ansible.builtin.copy:
-    src: files/blackbox.yml
-    dest: "{{ raspi_blackbox_exporter_path }}/blackbox.yml"
-    owner: "{{ default_user }}"
-    group: "{{ default_user }}"
-    mode: u=rw,g=r,o=r
-  register: raspi_blackbox_exporter_config_file
+# Own file, so that the Molecule scenario can run it without Docker. Imported, not
+# included: the tag blackbox-exporter reaches the tasks in it.
+- name: RasPi  ----  Blackbox Exporter  ----  Write the deploy files
+  ansible.builtin.import_tasks: files.yml
 
 - name: RasPi  ----  Blackbox Exporter  ----  Start containers
   community.docker.docker_compose_v2:
