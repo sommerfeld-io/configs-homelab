@@ -53,6 +53,23 @@ services:
     command: .
     tty: *tty
 
+  # Lints every Markdown file of this repo (rules: .markdownlint.yml). Excluded: third-party and
+  # generated files, and the ansible-roles-collection submodule (a repo of its own).
+  lint-markdown:
+    image: davidanson/markdownlint-cli2:v0.23.3
+    volumes: *volumes
+    working_dir: *default-workdir
+    entrypoint: markdownlint-cli2
+    command:
+      - "**/*.md"
+      - "#**/node_modules"
+      - "#**/.terraform"
+      - "#target"
+      - "#_bmad"
+      - "#.claude/skills/bmad-*"
+      - "#configs-homelab/ansible/roles/ansible-roles-collection"
+    tty: *tty
+
   markdown-links:
     image: lycheeverse/lychee:latest
     volumes: *volumes

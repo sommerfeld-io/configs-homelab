@@ -20,8 +20,8 @@ A backup of `monitors.lua` is created whenever the block changes. On change, a h
 
 ## Expected Variables
 
-| Variable             | Description                                                           |
-|----------------------|-----------------------------------------------------------------------|
+| Variable             | Description                                                          |
+|----------------------|----------------------------------------------------------------------|
 | `{{ default_user }}` | The user to install and configure for (typically the logged-in user) |
 
 ## Optional Variables

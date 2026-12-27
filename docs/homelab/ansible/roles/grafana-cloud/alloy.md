@@ -81,13 +81,13 @@ A relative `alloy_config_file` resolves against this role's `files/` folder; cal
 
 ## Required Variables
 
-| Variable                        | Description                                                                                     |
-|---------------------------------|-------------------------------------------------------------------------------------------------|
-| `default_user`                  | The user to install and configure for (typically the logged-in user)                            |
-| `alloy_stage`                   | Optional. Written as `ALLOY_STAGE` to the environment file when set (DigitalOcean inventory), no default |
-| `alloy_config_file`             | Optional. Config copied to `config.alloy`, default `config.alloy` (the static fleet config)     |
-| `alloy_fleet_extras`            | Optional. Fleet-only extras, default `true`; `false` removes them (see Environments)            |
-| `alloy_version`                 | Optional. Official Alloy release installed on Arch, default `latest` (see Arch Linux)           |
+| Variable             | Description                                                                                              |
+|----------------------|----------------------------------------------------------------------------------------------------------|
+| `default_user`       | The user to install and configure for (typically the logged-in user)                                     |
+| `alloy_stage`        | Optional. Written as `ALLOY_STAGE` to the environment file when set (DigitalOcean inventory), no default |
+| `alloy_config_file`  | Optional. Config copied to `config.alloy`, default `config.alloy` (the static fleet config)              |
+| `alloy_fleet_extras` | Optional. Fleet-only extras, default `true`; `false` removes them (see Environments)                     |
+| `alloy_version`      | Optional. Official Alloy release installed on Arch, default `latest` (see Arch Linux)                    |
 
 The following sensitive variables are defined in `configs-homelab/ansible/vars/grafana-vault.yml` (encrypted with Ansible Vault):
 

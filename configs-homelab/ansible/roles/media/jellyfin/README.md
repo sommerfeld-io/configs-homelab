@@ -6,14 +6,14 @@ The compose file is copied to `{{ jellyfin_path }}` and the container is brought
 
 ## Default Variables
 
-| Variable              | Default               | Description                              |
-|------------------------|-----------------------|-------------------------------------------|
-| `jellyfin_path`  | `/opt/media/jellyfin` | Path where the compose file is deployed  |
+| Variable        | Default               | Description                             |
+|-----------------|-----------------------|-----------------------------------------|
+| `jellyfin_path` | `/opt/media/jellyfin` | Path where the compose file is deployed |
 
 ## Required Variables
 
-| Variable       | Description                                                           |
-|----------------|------------------------------------------------------------------------|
+| Variable       | Description                                                          |
+|----------------|----------------------------------------------------------------------|
 | `default_user` | The user that owns the deploy directory and compose file on the node |
 
 ## Requirements

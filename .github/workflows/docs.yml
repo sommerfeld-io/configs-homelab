@@ -2,10 +2,12 @@
 name: "Pipeline: Docs"
 
 # Lints the Markdown docs and builds the docs site:
+#   * lint: matrix of docker compose linters (services lint-<linter>), e.g. markdown for all Markdown
+#     files. To add a linter, add its name to the matrix.
 #   * markdown-links: checks the links in all Markdown files (docker compose service markdown-links)
 #   * docs: builds the docs site (docs/, built with MkDocs: task docs:generate + docs-build) and
 #     publishes it to GitHub Pages
-# Both jobs run in parallel. Runs the same tasks as locally - no lint, generate or build logic lives
+# All jobs run in parallel. Runs the same tasks as locally - no lint, generate or build logic lives
 # here. This is the only workflow that lints Markdown and builds and deploys the docs.
 
 on:
@@ -26,7 +28,8 @@ on:
 
 # Never more than one run on main at a time (all docs builds and deployments run on main: pushes,
 # workflow_run, schedule). A running build is not cancelled (it may be deploying); GitHub keeps only
-# the newest pending run. Runs on other branches/PRs (markdown-links only) cancel their predecessor.
+# the newest pending run. Runs on other branches/PRs (lint and markdown-links only) cancel their
+# predecessor.
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -39,6 +42,40 @@ env:
   REGISTRY_DHI: dhi.io
 
 jobs:
+
+  lint:
+    runs-on: ubuntu-latest
+    name: ${{ matrix.linter }}
+    # Not after "Pipeline: Commit + Test" or "Pipeline: Release": the push that started them already
+    # ran this job.
+    if: ${{ github.event_name != 'workflow_run' }}
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        linter: ['markdown']
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Login to Container Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Login to Docker Hardened Images Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ${{ env.REGISTRY_DHI }}
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Run lint-${{ matrix.linter }} from docker-compose.yml
+        env:
+          LINTER: ${{ matrix.linter }}
+        run: docker compose up "lint-$LINTER" --exit-code-from "lint-$LINTER"
+        shell: bash
 
   markdown-links:
     runs-on: ubuntu-latest

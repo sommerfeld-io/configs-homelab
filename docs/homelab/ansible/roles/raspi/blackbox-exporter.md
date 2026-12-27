@@ -43,10 +43,10 @@ Alloy starts each probe: it asks the exporter on the same node to probe one targ
 
 `files/blackbox.yml` defines how to probe (the modules). What to probe is set in the fleet-wide Alloy config (`configs-homelab/ansible/roles/grafana-cloud/alloy`, `files/config.alloy`), which scrapes the exporter every 30 seconds as job `integrations/blackbox-exporter`:
 
-| Label `probe` | Target                             | Module                | Succeeds when                                                 |
-|---------------|------------------------------------|-----------------------|---------------------------------------------------------------|
-| `http-name`   | `http://pi4-0002.fritz.box/admin/` | `http_2xx`            | the admin page answers with 2xx after redirects               |
-| `http-ip`     | `http://192.168.178.22/admin/`     | `http_2xx`            | same, without name resolution                                 |
+| Label `probe` | Target                             | Module                | Succeeds when                                                     |
+|---------------|------------------------------------|-----------------------|-------------------------------------------------------------------|
+| `http-name`   | `http://pi4-0002.fritz.box/admin/` | `http_2xx`            | the admin page answers with 2xx after redirects                   |
+| `http-ip`     | `http://192.168.178.22/admin/`     | `http_2xx`            | same, without name resolution                                     |
 | `dns-ip`      | `192.168.178.22:53`                | `dns_pihole_blocking` | the A record of the blocked domain `doubleclick.net` is `0.0.0.0` |
 
 The FRITZ!Box uses Pi-hole by IP address, so the two IP probes are closest to what the network depends on. Pi-hole answers `/` with `404`, therefore the HTTP probes use `/admin/`. All probes use IPv4.

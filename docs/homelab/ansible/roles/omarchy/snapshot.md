@@ -26,14 +26,14 @@ The create task reports `changed` whenever it creates a snapshot and is skipped 
 
 The role creates a snapshot per snapper config on every run, except in these cases:
 
-| Situation                                                                                                                     | Result                                                                                                 |
-|-------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
-| Host is not Arch (Ubuntu, RasPi)                                                                                              | Nothing happens, the role is a no-op                                                                   |
-| `snapper` isn't installed (`/usr/bin/snapper` missing)                                                                        | No snapshot on that host                                                                               |
+| Situation                                                                                                             | Result                                                                                                 |
+|-----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| Host is not Arch (Ubuntu, RasPi)                                                                                      | Nothing happens, the role is a no-op                                                                   |
+| `snapper` isn't installed (`/usr/bin/snapper` missing)                                                                | No snapshot on that host                                                                               |
 | A config from `{{ snapshot_configs }}` doesn't exist (`/etc/snapper/configs/<config>` missing)                        | No snapshot for that config, the other configs are still snapshotted                                   |
 | The most recent snapshot created by this role is younger than `{{ snapshot_min_interval_hours }}` hours (default: 24) | No snapshot for that config; the existing one stays the rollback point                                 |
-| Playbook runs in check mode (`--check`)                                                                                       | No snapshot; the snapshots aren't even listed, so check mode can't tell whether a run would create one |
-| Host is unreachable, or not in the `omarchy` inventory group                                                                  | No snapshot, since the role doesn't run there                                                          |
+| Playbook runs in check mode (`--check`)                                                                               | No snapshot; the snapshots aren't even listed, so check mode can't tell whether a run would create one |
+| Host is unreachable, or not in the `omarchy` inventory group                                                          | No snapshot, since the role doesn't run there                                                          |
 
 How the interval check works in detail:
 
@@ -93,8 +93,8 @@ sudo snapper -c root delete <N>
 
 The following variables are optional and have default values:
 
-| Variable                                           | Description                                                                                      | Default                                |
-|----------------------------------------------------|--------------------------------------------------------------------------------------------------|----------------------------------------|
+| Variable                            | Description                                                                                      | Default                                |
+|-------------------------------------|--------------------------------------------------------------------------------------------------|----------------------------------------|
 | `{{ snapshot_configs }}`            | snapper configs to snapshot (skipped when missing)                                               | `root`, `home`                         |
 | `{{ snapshot_description }}`        | Description of the created snapshots                                                             | `ansible: before desktop playbook run` |
 | `{{ snapshot_min_interval_hours }}` | Minimum age (hours) of the most recent snapshot created by this role before a new one is created | `24`                                   |

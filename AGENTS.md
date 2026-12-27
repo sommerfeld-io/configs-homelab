@@ -1,3 +1,5 @@
+# Agent Instructions
+
 <!-- bmad:context -->
 <!-- Verified 2026-10-15 against c300f3c. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 

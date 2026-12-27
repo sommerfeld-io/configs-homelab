@@ -36,13 +36,13 @@ On top of that, `SUPER+SHIFT+RETURN` is explicitly rebound (in the ansible-manag
 
 It also rebinds a handful of `SUPER+SHIFT+<key>` shortcuts (in an ansible-managed block in `~/.config/hypr/bindings.lua`) to open specific web apps frameless (no address bar/tabs), via Omarchy's `{ webapp = "..." }` binding helper:
 
-| Keybinding       | App             | URL                                                                 | Default it replaces        |
-|------------------|-----------------|----------------------------------------------------------------------|-----------------------------|
-| `SUPER+SHIFT+P`  | GitHub Project  | `https://github.com/orgs/sommerfeld-io/projects/1/views/1`          | Google Photos               |
-| `SUPER+SHIFT+W`  | WhatsApp        | `https://web.whatsapp.com`                                          | Omawrite                    |
-| `SUPER+SHIFT+G`  | Grafana         | `https://sommerfeldio.grafana.net`                                  | Signal                      |
-| `SUPER+SHIFT+M`  | Google Mail     | `https://mail.google.com/mail/u/0/?hl=de&tab=wm#inbox`              | Music (Spotify)             |
-| `SUPER+SHIFT+N`  | Google Calendar | `https://calendar.google.com/calendar/u/0/r?pli=1`                  | Editor                      |
+| Keybinding      | App             | URL                                                        | Default it replaces |
+|-----------------|-----------------|------------------------------------------------------------|---------------------|
+| `SUPER+SHIFT+P` | GitHub Project  | `https://github.com/orgs/sommerfeld-io/projects/1/views/1` | Google Photos       |
+| `SUPER+SHIFT+W` | WhatsApp        | `https://web.whatsapp.com`                                 | Omawrite            |
+| `SUPER+SHIFT+G` | Grafana         | `https://sommerfeldio.grafana.net`                         | Signal              |
+| `SUPER+SHIFT+M` | Google Mail     | `https://mail.google.com/mail/u/0/?hl=de&tab=wm#inbox`     | Music (Spotify)     |
+| `SUPER+SHIFT+N` | Google Calendar | `https://calendar.google.com/calendar/u/0/r?pli=1`         | Editor              |
 
 Each of these keys ships an Omarchy default binding, so the block unbinds it first before adding the new one. `{ webapp = "..." }` resolves to `omarchy-launch-webapp`, which opens the URL via the installed Chromium-family browser's `--app` mode (frameless) regardless of the Firefox default-browser change above - `omarchy-launch-webapp` falls back to `chromium.desktop` for non-Chromium browsers. `focus = true` makes repeat presses refocus the already-open window instead of opening a duplicate.
 
@@ -67,7 +67,7 @@ Tasks for this customization live in `tasks/file-manager/`.
 ## Expected Variables
 
 | Variable             | Description                                                          |
-|----------------------|------------------------------------------------------------------------|
+|----------------------|----------------------------------------------------------------------|
 | `{{ default_user }}` | The user to install and configure for (typically the logged-in user) |
 
 ## Optional Variables

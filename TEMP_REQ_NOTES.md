@@ -8,7 +8,7 @@ Brainstorm and update?
 
 The OpenTofu for grafana cloud should also be its own github actions workflow and should deploy opentofu changes to grafana cloud.
 
-all workflows for cloud deployments should be named "Cloud Deploy: <type>" (e.g. "Cloud Deploy: Applications" for all app deployments or "Cloud Deploy: Grafana Cloud")
+all workflows for cloud deployments should be named "Cloud Deploy: `<type>`" (e.g. "Cloud Deploy: Applications" for all app deployments or "Cloud Deploy: Grafana Cloud")
 
 Can dependabot commit with "feat:" prefix for fantasy-hockey updates? If so, the cloud deployments can be part of the release.yml and do not need a different pipeline with a dedicated trigger.
 
@@ -30,7 +30,7 @@ Inpec Droplet
 
 ### GITHUB ENVIRONMENTS
 
-```markdown
+````markdown
 **Short answer:** use GitHub Environments, but they don't manage state. State needs a remote backend regardless.
 
 ## What Environments give you
@@ -71,7 +71,7 @@ Environments store no state. A runner's filesystem is ephemeral, and artifacts o
 Have the job export `tofu output -json` (droplet IP), then generate the inventory from that in the same job or pass it between jobs via job outputs. Don't re-derive it from a second source.
 
 **Recommendation:** use Environments for gating and secrets, Spaces with versioning for state, plus a `concurrency` group. Move to a managed backend only if you need robust locking or multiple people applying concurrently.
-```
+````
 
 ## Taskfile
 

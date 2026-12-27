@@ -42,8 +42,8 @@ In Grafana Explore: `up{job="integrations/pihole-exporter"}` is `1` for `pi4-000
 
 ## Default Variables
 
-| Variable            | Default       | Description                             |
-|---------------------|---------------|-----------------------------------------|
+| Variable      | Default       | Description                             |
+|---------------|---------------|-----------------------------------------|
 | `pihole_path` | `/opt/pihole` | Path where the compose file is deployed |
 
 ## Required Variables
