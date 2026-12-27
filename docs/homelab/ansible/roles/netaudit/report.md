@@ -32,3 +32,7 @@ Shared helper of the netaudit roles: renders their console tables and writes the
 The roles write reports when the play sets `netaudit_reports: true`, to `{{ netaudit_reports_dir }}/<role>/<finding>.md`. Without `netaudit_reports_dir`, each role defaults to `target/netaudit/<role>` in the repository root (derived from the role's location on the controller, not from the working directory). The Netaudit playbook sets both variables.
 
 The role has no variables.
+
+## Requirements
+
+- Minimum Ansible version: `2.16` (`min_ansible_version` in `meta/main.yml`)

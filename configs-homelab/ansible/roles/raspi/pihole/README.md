@@ -51,3 +51,7 @@ In Grafana Explore: `up{job="integrations/pihole-exporter"}` is `1` for `pi4-000
 | Variable       | Description                                                          |
 |----------------|----------------------------------------------------------------------|
 | `default_user` | The user that owns the deploy directory and compose file on the node |
+
+## Requirements
+
+- Minimum Ansible version: `2.22.0` (`min_ansible_version` in `meta/main.yml`)

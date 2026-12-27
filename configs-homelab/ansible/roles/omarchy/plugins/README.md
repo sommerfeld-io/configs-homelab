@@ -132,3 +132,7 @@ omarchy plugin disable sommerfeld-io.grafana-alerts
 omarchy plugin validate ~/.config/omarchy/plugins/sommerfeld-io.github
 omarchy agent look plugin ~/.config/omarchy/plugins/sommerfeld-io.github --set authState=out
 ```
+
+## Requirements
+
+- Minimum Ansible version: `2.22.0` (`min_ansible_version` in `meta/main.yml`)

@@ -14,3 +14,7 @@ All netaudit roles run on the machine that executes the playbook (`localhost`) a
 This role has no findings and writes no report. All other netaudit roles write their findings as markdown reports when the play sets `netaudit_reports: true`. The reports go to `{{ netaudit_reports_dir }}/<role>/` (default: `target/netaudit/<role>/` in the repository root, which is gitignored). The shared `netaudit/report` role renders the console tables and the reports. The Netaudit playbook enables the reports.
 
 The role has no variables.
+
+## Requirements
+
+- Minimum Ansible version: `2.16` (`min_ansible_version` in `meta/main.yml`)

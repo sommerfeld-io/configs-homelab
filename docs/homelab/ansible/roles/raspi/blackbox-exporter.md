@@ -93,3 +93,7 @@ In Grafana Explore, `probe_success{job="integrations/blackbox-exporter"}` return
 | Variable       | Description                                                          |
 |----------------|----------------------------------------------------------------------|
 | `default_user` | The user that owns the deploy directory and compose file on the node |
+
+## Requirements
+
+- Minimum Ansible version: `2.22.0` (`min_ansible_version` in `meta/main.yml`)

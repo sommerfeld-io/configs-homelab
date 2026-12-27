@@ -9,3 +9,7 @@ The role is intended to be used on all machines (RasPi and workstation).
 | Variable             | Description                                                          |
 |----------------------|----------------------------------------------------------------------|
 | `{{ default_user }}` | The user to install and configure for (typically the logged-in user) |
+
+## Requirements
+
+- Minimum Ansible version: `2.16` (`min_ansible_version` in `meta/main.yml`)

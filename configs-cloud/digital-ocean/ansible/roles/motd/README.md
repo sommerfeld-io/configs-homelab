@@ -26,3 +26,7 @@ The banner art is always installed to the fixed path `/usr/local/share/motd/bann
 | `motd_dir`          | `/etc/update-motd.d`                       | Folder `pam_motd` runs at login                                       |
 | `motd_keep_scripts` | `98-reboot-required`                       | Default scripts that stay executable                                  |
 | `motd_scripts`      | `00-banner`, `10-os-line`, `20-updates`    | The role's own scripts in `files/`                                    |
+
+## Requirements
+
+- Minimum Ansible version: `2.22.0` (`min_ansible_version` in `meta/main.yml`)

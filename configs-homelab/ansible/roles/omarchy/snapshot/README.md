@@ -98,3 +98,7 @@ The following variables are optional and have default values:
 | `{{ snapshot_configs }}`            | snapper configs to snapshot (skipped when missing)                                               | `root`, `home`                         |
 | `{{ snapshot_description }}`        | Description of the created snapshots                                                             | `ansible: before desktop playbook run` |
 | `{{ snapshot_min_interval_hours }}` | Minimum age (hours) of the most recent snapshot created by this role before a new one is created | `24`                                   |
+
+## Requirements
+
+- Minimum Ansible version: `2.22.0` (`min_ansible_version` in `meta/main.yml`)

@@ -35,3 +35,7 @@ The following variables are optional and have default values:
 ## Dependencies
 
 - `netaudit/nmap` (installs nmap), declared in `meta/main.yml` and run only once per play
+
+## Requirements
+
+- Minimum Ansible version: `2.16` (`min_ansible_version` in `meta/main.yml`)

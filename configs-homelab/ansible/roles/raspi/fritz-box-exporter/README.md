@@ -86,3 +86,7 @@ ansible-playbook configs-homelab/ansible/playbooks/raspi.yml --limit pi4-0002.fr
 | `default_user`      | The user that owns the deploy directory and compose file on the node                             |
 | `fritzbox_username` | FRITZ!Box user created above; loaded from `configs-homelab/ansible/host_vars/pi4-0002/fritz-box-vault.yml`     |
 | `fritzbox_password` | Password for `fritzbox_username`; loaded from `configs-homelab/ansible/host_vars/pi4-0002/fritz-box-vault.yml` |
+
+## Requirements
+
+- Minimum Ansible version: `2.16` (`min_ansible_version` in `meta/main.yml`)
