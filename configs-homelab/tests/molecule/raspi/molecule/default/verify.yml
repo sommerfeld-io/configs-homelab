@@ -2,8 +2,11 @@
 - name: Verify the blackbox exporter
   hosts: all
   gather_facts: true
+  # The role's own deploy path, so the test follows it.
+  vars_files:
+    - ../../../../../ansible/roles/raspi/blackbox-exporter/defaults/main.yml
   vars:
-    deploy_dir: /opt/blackbox-exporter
+    deploy_dir: "{{ raspi_blackbox_exporter_path }}"
     exporter_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] }}"
   tasks:
 

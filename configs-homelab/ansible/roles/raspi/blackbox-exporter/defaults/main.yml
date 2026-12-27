@@ -1,2 +1,2 @@
 ---
-raspi_blackbox_exporter_path: /opt/blackbox-exporter
+raspi_blackbox_exporter_path: /opt/grafana-cloud/blackbox-exporter

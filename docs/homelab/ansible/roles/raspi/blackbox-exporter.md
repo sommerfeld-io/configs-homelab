@@ -92,9 +92,9 @@ In Grafana Explore, `probe_success{job="integrations/blackbox-exporter"}` return
 
 ## Default Variables
 
-| Variable                       | Default                  | Description                                 |
-|--------------------------------|--------------------------|---------------------------------------------|
-| `raspi_blackbox_exporter_path` | `/opt/blackbox-exporter` | Path where the compose file is deployed     |
+| Variable                       | Default                                | Description                             |
+|--------------------------------|----------------------------------------|-----------------------------------------|
+| `raspi_blackbox_exporter_path` | `/opt/grafana-cloud/blackbox-exporter` | Path where the compose file is deployed |
 
 ## Required Variables
 
