@@ -64,7 +64,7 @@ curl -s localhost:12345/api/v0/component/prometheus.exporter.unix.integrations_n
 
 ## Blackbox Probes
 
-The fleet config scrapes a blackbox exporter as job `integrations/blackbox-exporter`. It finds the container by its name `blackbox-exporter` with Docker discovery, so only the host that runs it (`pi5-0004`) sends series; every other host has an empty target list and sends nothing, not even `up=0`. The probe targets are in `files/config.alloy`, one `discovery.relabel "blackbox_pihole_*"` per target. The label `instance` is the probing host, `probe` the short name of the probe and `target` the probed address. See the role `raspi/blackbox-exporter` for the probes and their modules.
+The fleet config scrapes a blackbox exporter as job `integrations/blackbox-exporter`. It finds the container by its name `blackbox-exporter` with Docker discovery, so only the host that runs it (`pi5-0004`) sends series; every other host has an empty target list and sends nothing, not even `up=0`. The probe targets are in `files/config.alloy`, one `discovery.relabel "blackbox_pihole_*"` or `"blackbox_repeater_*"` per target. The label `instance` is the probing host, `probe` the short name of the probe and `target` the probed address. See the role `raspi/blackbox-exporter` for the probes and their modules.
 
 ## Restarts
 

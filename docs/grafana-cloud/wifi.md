@@ -1,15 +1,16 @@
 # Network Dashboard
 
-The dashboard [Network / Fritz!Box + Wifi + Pi-hole](https://sommerfeldio.grafana.net/d/000000013) shows the home network in six tabs:
+The dashboard [Network / Fritz!Box + Wifi + Pi-hole](https://sommerfeldio.grafana.net/d/000000013) shows the home network in seven tabs:
 
-| Tab               | Answers                                                                          |
-|-------------------|----------------------------------------------------------------------------------|
-| Overview          | Is the internet connection up, and does Pi-hole answer?                          |
-| Fritz!Box Status  | How much bandwidth is in use, how is the router doing, which devices are online? |
-| Fritz!Box Details | How good is the cable signal (DOCSIS) behind the internet connection?            |
-| Wi-Fi             | How good is the Wi-Fi link of each homelab node, and when did it reconnect?      |
-| Pi-hole Container | Is the Pi-hole container healthy, what does it use, and what does it log?        |
-| Pi-hole DNS       | What does Pi-hole answer and block, and which clients use it?                    |
+| Tab                       | Answers                                                                          |
+|---------------------------|----------------------------------------------------------------------------------|
+| Overview                  | Is the internet connection up, and does Pi-hole answer?                          |
+| Fritz!Box Status          | How much bandwidth is in use, how is the router doing, which devices are online? |
+| Fritz!Box Details         | How good is the cable signal (DOCSIS) behind the internet connection?            |
+| Fritz!Box Repeater Status | Is the repeater reachable, and how is it connected to the router?                |
+| Wi-Fi                     | How good is the Wi-Fi link of each homelab node, and when did it reconnect?      |
+| Pi-hole Container         | Is the Pi-hole container healthy, what does it use, and what does it log?        |
+| Pi-hole DNS               | What does Pi-hole answer and block, and which clients use it?                    |
 
 The default time range is the last 2 days, so a problem in one tab can be compared with the other tabs at the same time.
 
@@ -35,6 +36,7 @@ flowchart TB
         overview["Tab Overview"]
         status["Tab Fritz!Box<br/>Status"]
         details["Tab Fritz!Box<br/>Details"]
+        repeater["Tab Fritz!Box<br/>Repeater Status"]
         wifi["Tab Wi-Fi"]
         container["Tab Pi-hole<br/>Container"]
         dns["Tab Pi-hole<br/>DNS"]
@@ -51,6 +53,7 @@ flowchart TB
     prom -->|"gateway_*<br/>probe_*"| overview
     prom -->|"gateway_*"| status
     prom -->|"gateway_*"| details
+    prom -->|"gateway_*<br/>probe_*"| repeater
     prom -->|"node_wifi_*"| wifi
     prom -->|"container_*"| container
     loki --> container
@@ -58,13 +61,13 @@ flowchart TB
     loki --> dns
 ```
 
-| Series        | Source                                                                                                                                            | Used in                                                    |
-|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
-| `gateway_*`   | [FRITZ!Box exporter](../homelab/ansible/roles/raspi/fritz-box-exporter.md) on `pi4-0002`                                                          | Overview, Fritz!Box Status, Fritz!Box Details, Pi-hole DNS |
-| `probe_*`     | [Blackbox exporter](../homelab/ansible/roles/raspi/blackbox-exporter.md) on `pi5-0004`, which probes Pi-hole                                      | Overview                                                   |
-| `node_wifi_*` | node_exporter `wifi` collector in the [Alloy role](../homelab/ansible/roles/grafana-cloud/alloy.md), on every homelab node with a Wi-Fi interface | Wi-Fi                                                      |
-| `container_*` | cAdvisor, deployed by the [Exporters role](../homelab/ansible/roles/grafana-cloud/exporters.md)                                                   | Pi-hole Container                                          |
-| `pihole_*`    | pihole-exporter on `pi4-0002`, see the [Pi-hole role](../homelab/ansible/roles/raspi/pihole.md)                                                   | Pi-hole DNS                                                |
+| Series        | Source                                                                                                                                            | Used in                                                                               |
+|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| `gateway_*`   | [FRITZ!Box exporter](../homelab/ansible/roles/raspi/fritz-box-exporter.md) on `pi4-0002`                                                          | Overview, Fritz!Box Status, Fritz!Box Details, Fritz!Box Repeater Status, Pi-hole DNS |
+| `probe_*`     | [Blackbox exporter](../homelab/ansible/roles/raspi/blackbox-exporter.md) on `pi5-0004`, which probes Pi-hole and the repeater                     | Overview, Fritz!Box Repeater Status                                                   |
+| `node_wifi_*` | node_exporter `wifi` collector in the [Alloy role](../homelab/ansible/roles/grafana-cloud/alloy.md), on every homelab node with a Wi-Fi interface | Wi-Fi                                                                                 |
+| `container_*` | cAdvisor, deployed by the [Exporters role](../homelab/ansible/roles/grafana-cloud/exporters.md)                                                   | Pi-hole Container                                                                     |
+| `pihole_*`    | pihole-exporter on `pi4-0002`, see the [Pi-hole role](../homelab/ansible/roles/raspi/pihole.md)                                                   | Pi-hole DNS                                                                           |
 
 Of these series, cloud droplets send only `container_*`. The Pi-hole Container tab selects the container by the name `pihole`.
 
@@ -74,7 +77,7 @@ The dashboard is the file `grafana-cloud/manifests/git-sync/homelab-infrastructu
 
 Git Sync reads the branch `main`, so a change on a feature branch shows up in Grafana Cloud only after the merge. Edits made in the Grafana Cloud UI are written back to this file (see `grafana-cloud/manifests/git-sync/README.md`).
 
-The dropdown "Prometheus Datasource" at the top applies to the tab "Overview" and the two Fritz!Box tabs. The Wi-Fi tab and the Pi-hole tabs always read `grafanacloud-prom` (and `grafanacloud-logs` for logs).
+The dropdown "Prometheus Datasource" at the top applies to the tab "Overview" and the three Fritz!Box tabs. The Wi-Fi tab and the Pi-hole tabs always read `grafanacloud-prom` (and `grafanacloud-logs` for logs).
 
 ## Tab Overview
 
@@ -82,6 +85,8 @@ The dropdown "Prometheus Datasource" at the top applies to the tab "Overview" an
 |---------------------------|------------------------------------------------------------------------------------------------------------------------|
 | Status                    | IP connection, physical link, router model, uptime of the router and of the internet connection                        |
 | Pi-hole HTTP & DNS Status | Probe status, uptime and average response time for each probe; HTTP status codes and response times of the HTTP probes |
+
+The charts "by cable IP" and the DNS charts show the cable IP `192.168.178.40` of `pi4-0002`. The old Wi-Fi IP `192.168.178.22` appears only in the three tiles at the top of the row. The dashboard [Pi-hole Network Stability](https://sommerfeldio.grafana.net/d/pihole-network-stability) (`grafana-cloud/manifests/git-sync/incidents/pihole-network-stability.json`) is a copy of this tab with extra HTTP charts for the Wi-Fi IP. A change to these panels must be made in both dashboards.
 
 How to read the Pi-hole probe status is described in the [Pi-hole runbook](../incidents/runbooks/pihole.md).
 
@@ -107,6 +112,16 @@ The "24h Download" and "24h Upload" panels always cover the last day, whatever t
 | DOCSIS — Errors         | Downstream errors per channel: correctable (repaired) and uncorrectable (data lost), DOCSIS 3.0 only |
 
 The DOCSIS 3.1 power panels stay empty when the router uses no DOCSIS 3.1 channels.
+
+## Tab Fritz!Box Repeater Status
+
+| Row        | Shows                                                                                                              |
+|------------|--------------------------------------------------------------------------------------------------------------------|
+| Status     | Probe status, uptime, response time and number of outages; entry of the repeater in the device list of the router  |
+| Connection | Probe results of the repeater next to those of Pi-hole; connection type (Wi-Fi or cable) as reported by the router |
+| HTTP Probe | HTTP status codes and response times of the repeater web interface                                                 |
+
+The FRITZ!Box exporter reads only the router. Values from inside the repeater, such as its CPU load, traffic, signal strength or number of clients, are not available. The panels select the repeater by its host name `fritz.repeater` and by the probe `repeater-http-ip` (`192.168.178.35`).
 
 ## Tab Wi-Fi
 
