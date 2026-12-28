@@ -81,12 +81,12 @@ The dropdown "Prometheus Datasource" at the top applies to the tab "Overview" an
 
 ## Tab Overview
 
-| Row                       | Shows                                                                                                                  |
-|---------------------------|------------------------------------------------------------------------------------------------------------------------|
-| Status                    | IP connection, physical link, router model, uptime of the router and of the internet connection                        |
-| Pi-hole HTTP & DNS Status | Probe status, uptime and average response time for each probe; HTTP status codes and response times of the HTTP probes |
+| Row                       | Shows                                                                                                                                                                                                |
+|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Status                    | IP connection, physical link, router model, uptime of the router and of the internet connection; second line: probe status, connection type, availability, response time and outages of the repeater |
+| Pi-hole HTTP & DNS Status | Probe status, uptime and average response time for each probe; HTTP status codes and response times of the HTTP probes                                                                               |
 
-The charts "by cable IP" and the DNS charts show the cable IP `192.168.178.40` of `pi4-0002`. The old Wi-Fi IP `192.168.178.22` appears only in the three tiles at the top of the row. The dashboard [Pi-hole Network Stability](https://sommerfeldio.grafana.net/d/pihole-network-stability) (`grafana-cloud/manifests/git-sync/incidents/pihole-network-stability.json`) is a copy of this tab with extra HTTP charts for the Wi-Fi IP. A change to these panels must be made in both dashboards.
+The charts "by cable IP" and the DNS charts show the cable IP `192.168.178.40` of `pi4-0002`. The old Wi-Fi IP `192.168.178.22` appears only in the three tiles at the top of the row. The dashboard [Pi-hole Network Stability](https://sommerfeldio.grafana.net/d/pihole-network-stability) (`grafana-cloud/manifests/git-sync/incidents/pihole-network-stability.json`) is a copy of this tab with extra HTTP charts for the Wi-Fi IP and without the repeater line. A change to these panels must be made in both dashboards.
 
 How to read the Pi-hole probe status is described in the [Pi-hole runbook](../incidents/runbooks/pihole.md).
 

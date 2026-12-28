@@ -30,6 +30,9 @@
     project_src: "{{ raspi_fritz_box_exporter_path }}"
     state: present
     pull: always
+    # Removes containers of this project that are no longer in the compose file,
+    # e.g. fritz-repeater-exporter.
+    remove_orphans: true
     wait: true
   environment:
     FRITZBOX_USERNAME: "{{ fritzbox_username }}"

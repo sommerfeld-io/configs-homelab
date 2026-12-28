@@ -2,7 +2,9 @@
 
 This role deploys [`sberk42/fritzbox_exporter`](https://github.com/sberk42/fritzbox_exporter) as a Docker Compose service on `pi4-0002`, exposing Prometheus metrics for an AVM FRITZ!Box 6591 Cable modem — WAN throughput/uptime/connected-host counts (via UPnP/TR-064) and DOCSIS cable metrics (downstream/upstream power, MSE, correctable/uncorrectable codeword errors, via the box's `data.lua` API).
 
-`files/docker-compose.yml` and `files/metrics-lua-cable.json` are plain, static files (no Ansible templating) copied to `{{ raspi_fritz_box_exporter_path }}`, and the container is brought up with `pull: always` so the pinned digest is always re-verified. FRITZ!Box credentials are never written to disk on the target: `FRITZBOX_USERNAME`/`FRITZBOX_PASSWORD` are set as task-level environment variables on the `docker_compose_v2` calls, and the plain compose file references them via Docker Compose's own `${VAR}` interpolation, which reads from that process environment.
+The FRITZ!Repeater has no exporter of its own, because it does not allow a dedicated user for the login. What is known about it comes from the device list of the FRITZ!Box (`gateway_host_active{hostname="fritz.repeater"}`: active or not, connection type, IP and MAC address) and from the probe `repeater-http-ip` of the role `raspi/blackbox-exporter`.
+
+`files/docker-compose.yml` and `files/metrics-lua-cable.json` are plain, static files (no Ansible templating) copied to `{{ raspi_fritz_box_exporter_path }}`, and the container is brought up with `pull: always` so the pinned digest is always re-verified. Containers that are no longer in the compose file are removed (`remove_orphans`). FRITZ!Box credentials are never written to disk on the target: `FRITZBOX_USERNAME`/`FRITZBOX_PASSWORD` are set as task-level environment variables on the `docker_compose_v2` calls, and the plain compose file references them via Docker Compose's own `${VAR}` interpolation, which reads from that process environment.
 
 Metrics themselves are **not** shipped by a dedicated Alloy instance in this stack — this exporter is scraped by the homelab's existing, single, fleet-wide Alloy agent (`configs-homelab/ansible/roles/grafana-cloud/alloy`), which already runs on every host including `pi4-0002`. A static `localhost:9042` scrape target was added to that shared, static `files/config.alloy`, following the exact same convention already used for the Ollama integration: the same config goes to every host, and on hosts other than `pi4-0002` the target simply reports `up=0` — no errors. See that role's config for details.
 
@@ -53,13 +55,11 @@ No new Grafana Cloud credentials are needed for this role. Metrics ride the home
 
 ### 4. Secrets
 
-`configs-homelab/ansible/host_vars/pi4-0002/fritz-box-vault.yml` currently holds empty placeholder values for `fritzbox_username` / `fritzbox_password` (the FRITZ!Box user created above) and is **not yet Ansible Vault-encrypted** — fill in the real values and vault-encrypt it yourself when ready:
+`configs-homelab/ansible/host_vars/pi4-0002/fritz-box-vault.yml` holds `fritzbox_username` and `fritzbox_password` (the FRITZ!Box user created above). The file is encrypted with Ansible Vault and loaded via `vars_files` in `configs-homelab/ansible/playbooks/raspi.yml`. Edit it with:
 
 ```bash
-ansible-vault encrypt configs-homelab/ansible/host_vars/pi4-0002/fritz-box-vault.yml
+task homelab:ansible:vault:host_vars:pi4-0002:fritz-box
 ```
-
-No other change is needed afterwards — this file is loaded via `vars_files` in `configs-homelab/ansible/playbooks/raspi.yml`, which transparently decrypts vault-encrypted files.
 
 ## Running the role
 
