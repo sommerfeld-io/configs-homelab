@@ -5236,11 +5236,11 @@
                 "cellGap": 1,
                 "color": {
                   "exponent": 0.5,
-                  "fill": "dark-blue",
+                  "fill": "dark-orange",
                   "mode": "scheme",
                   "reverse": false,
                   "scale": "exponential",
-                  "scheme": "Blues",
+                  "scheme": "Oranges",
                   "steps": 64
                 },
                 "exemplars": {
@@ -7885,7 +7885,7 @@
           "description": "Durations of the DNS probes (dns-ip) against the cable IP (192.168.178.40) as a heatmap over time.",
           "id": 308,
           "links": [],
-          "title": "Pi-hole DNS Response Time Distribution",
+          "title": "Pi-hole DNS Response Time Distribution (by cable IP)",
           "vizConfig": {
             "group": "heatmap",
             "kind": "VizConfig",
@@ -7927,7 +7927,7 @@
                   "mode": "scheme",
                   "reverse": false,
                   "scale": "exponential",
-                  "scheme": "Blues",
+                  "scheme": "Purples",
                   "steps": 64
                 },
                 "exemplars": {
@@ -8809,7 +8809,7 @@
           "description": "Success/failure of the DNS probes (dns-ip) against the cable IP (192.168.178.40).",
           "id": 309,
           "links": [],
-          "title": "Pi-hole DNS Probe Result",
+          "title": "Pi-hole DNS Probe Result (by cable IP)",
           "vizConfig": {
             "group": "state-timeline",
             "kind": "VizConfig",
@@ -9935,7 +9935,7 @@
                   "mode": "scheme",
                   "reverse": false,
                   "scale": "exponential",
-                  "scheme": "Blues",
+                  "scheme": "Purples",
                   "steps": 64
                 },
                 "exemplars": {
