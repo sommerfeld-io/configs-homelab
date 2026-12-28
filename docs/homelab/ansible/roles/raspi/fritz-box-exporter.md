@@ -23,7 +23,7 @@ flowchart TB
 
     subgraph cloud["Grafana Cloud"]
         prom["Prometheus"]
-        dashboard["Dashboard<br/>Network / Wifi & Fritz!Box"]
+        dashboard["Dashboard<br/>Network / Fritz!Box + Wifi + Pi-hole"]
     end
 
     alloy -->|"scrapes /metrics<br/>every 30s"| exporter

@@ -11583,7 +11583,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "Network / Wifi \u0026 Fritz!Box",
+    "title": "Network / Fritz!Box + Wifi + Pi-hole",
     "variables": [
       {
         "kind": "DatasourceVariable",

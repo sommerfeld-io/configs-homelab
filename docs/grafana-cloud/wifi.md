@@ -1,6 +1,6 @@
 # Network Dashboard
 
-The dashboard [Network / Wifi & Fritz!Box](https://sommerfeldio.grafana.net/d/000000013) shows the home network in six tabs:
+The dashboard [Network / Fritz!Box + Wifi + Pi-hole](https://sommerfeldio.grafana.net/d/000000013) shows the home network in six tabs:
 
 | Tab               | Answers                                                                          |
 |-------------------|----------------------------------------------------------------------------------|
@@ -31,7 +31,7 @@ flowchart TB
     prom["Grafana Cloud<br/>Prometheus"]
     loki["Grafana Cloud<br/>Loki"]
 
-    subgraph dash["Network / Wifi & Fritz!Box"]
+    subgraph dash["Network / Fritz!Box + Wifi + Pi-hole"]
         overview["Tab Overview"]
         status["Tab Fritz!Box<br/>Status"]
         details["Tab Fritz!Box<br/>Details"]
