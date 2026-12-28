@@ -10714,7 +10714,7 @@
                   "color": "rgba(255,0,255,0.7)"
                 },
                 "filterValues": {
-                  "le": 1e-09
+                  "le": 1e-9
                 },
                 "legend": {
                   "placement": "bottom",
@@ -11494,7 +11494,7 @@
                                     "name": "panel-10"
                                   },
                                   "height": 4,
-                                  "width": 3,
+                                  "width": 2,
                                   "x": 3,
                                   "y": 0
                                 }
@@ -11508,7 +11508,7 @@
                                   },
                                   "height": 4,
                                   "width": 5,
-                                  "x": 6,
+                                  "x": 5,
                                   "y": 0
                                 }
                               },
@@ -11520,8 +11520,8 @@
                                     "name": "panel-29"
                                   },
                                   "height": 4,
-                                  "width": 5,
-                                  "x": 11,
+                                  "width": 6,
+                                  "x": 10,
                                   "y": 0
                                 }
                               },
