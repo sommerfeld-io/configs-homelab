@@ -2697,6 +2697,7 @@
               "options": {
                 "cellHeight": "sm",
                 "showHeader": true,
+                "showRowNumbers": false,
                 "sortBy": [
                   {
                     "desc": false,
@@ -2706,7 +2707,7 @@
                 "zebraStriping": false
               }
             },
-            "version": "13.3.0-39387670315"
+            "version": "13.4.0-50351026126"
           }
         }
       },
@@ -2794,7 +2795,7 @@
                 "wideLayout": true
               }
             },
-            "version": "13.3.0-39387670315"
+            "version": "13.4.0-50351026126"
           }
         }
       },
@@ -2923,7 +2924,7 @@
                 }
               }
             },
-            "version": "13.3.0-39387670315"
+            "version": "13.4.0-50351026126"
           }
         }
       },
@@ -3041,7 +3042,7 @@
                 }
               }
             },
-            "version": "13.3.0-39387670315"
+            "version": "13.4.0-50351026126"
           }
         }
       },
@@ -3159,7 +3160,7 @@
                 }
               }
             },
-            "version": "13.3.0-39387670315"
+            "version": "13.4.0-50351026126"
           }
         }
       },
@@ -3277,7 +3278,7 @@
                 }
               }
             },
-            "version": "13.3.0-39387670315"
+            "version": "13.4.0-50351026126"
           }
         }
       },
@@ -3395,7 +3396,7 @@
                 }
               }
             },
-            "version": "13.3.0-39387670315"
+            "version": "13.4.0-50351026126"
           }
         }
       },
@@ -3513,7 +3514,7 @@
                 }
               }
             },
-            "version": "13.3.0-39387670315"
+            "version": "13.4.0-50351026126"
           }
         }
       },
@@ -3803,7 +3804,7 @@
           "description": "",
           "id": 24,
           "links": [],
-          "title": "WLAN Clients - pegasus",
+          "title": "Wi-Fi Clients - pegasus",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -3923,7 +3924,7 @@
           "description": "",
           "id": 26,
           "links": [],
-          "title": "Active Hosts - Ethernet + all Wifi",
+          "title": "Active Hosts - Ethernet + all Wi-Fi",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -5315,7 +5316,7 @@
           "description": "",
           "id": 32,
           "links": [],
-          "title": "Network Devices - Ethernet + all Wifi",
+          "title": "Network Devices - Ethernet + all Wi-Fi",
           "vizConfig": {
             "group": "table",
             "kind": "VizConfig",
@@ -6969,6 +6970,135 @@
           }
         }
       },
+      "pihole-connected-devices": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "count(gateway_host_active{interfacetype=\"802.11\"} \u003e 0) or vector(0)",
+                        "instant": true,
+                        "legendFormat": "Wi-Fi"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "count(gateway_host_active{interfacetype=\"Ethernet\"} \u003e 0) or vector(0)",
+                        "instant": true,
+                        "legendFormat": "LAN"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 436,
+          "links": [],
+          "title": "Active devices",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "blue",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "B"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "purple",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value_and_name",
+                "wideLayout": true
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
       "pihole-dns-blocked-percent": {
         "kind": "Panel",
         "spec": {
@@ -7009,7 +7139,6 @@
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "mappings": [],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -7085,7 +7214,6 @@
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "mappings": [],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -7265,7 +7393,6 @@
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "mappings": [],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -8255,7 +8382,6 @@
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "mappings": [],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -8574,7 +8700,6 @@
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "mappings": [],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -8738,9 +8863,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "sum by (domain) (pihole_top_ads{job=\"integrations/pihole-exporter\"})",
+                        "format": "table",
                         "instant": true,
-                        "range": false,
-                        "format": "table"
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -8759,8 +8884,8 @@
                         "Time": true
                       },
                       "renameByName": {
-                        "domain": "Domain",
-                        "Value": "Blocked"
+                        "Value": "Blocked",
+                        "domain": "Domain"
                       }
                     }
                   }
@@ -8789,7 +8914,6 @@
                     },
                     "inspect": false
                   },
-                  "mappings": [],
                   "noValue": "-",
                   "thresholds": {
                     "mode": "absolute",
@@ -8838,9 +8962,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "topk(10, sum by (domain) (count_over_time({job=\"integrations/pihole-queries\", action=~\".+ blocked\"} [$__range])))",
+                        "format": "table",
                         "instant": true,
-                        "queryType": "instant",
-                        "format": "table"
+                        "queryType": "instant"
                       },
                       "version": "v0"
                     },
@@ -8859,8 +8983,8 @@
                         "Time": true
                       },
                       "renameByName": {
-                        "domain": "Domain",
-                        "Value": "Blocked"
+                        "Value": "Blocked",
+                        "domain": "Domain"
                       }
                     }
                   }
@@ -8889,7 +9013,6 @@
                     },
                     "inspect": false
                   },
-                  "mappings": [],
                   "noValue": "-",
                   "thresholds": {
                     "mode": "absolute",
@@ -8938,9 +9061,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "topk(10, sum by (domain) (count_over_time({job=\"integrations/pihole-queries\", action=\"query\"} [$__range])))",
+                        "format": "table",
                         "instant": true,
-                        "queryType": "instant",
-                        "format": "table"
+                        "queryType": "instant"
                       },
                       "version": "v0"
                     },
@@ -8959,8 +9082,8 @@
                         "Time": true
                       },
                       "renameByName": {
-                        "domain": "Domain",
-                        "Value": "Queries"
+                        "Value": "Queries",
+                        "domain": "Domain"
                       }
                     }
                   }
@@ -8989,7 +9112,6 @@
                     },
                     "inspect": false
                   },
-                  "mappings": [],
                   "noValue": "-",
                   "thresholds": {
                     "mode": "absolute",
@@ -9038,9 +9160,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "sum by (domain) (pihole_top_queries{job=\"integrations/pihole-exporter\"})",
+                        "format": "table",
                         "instant": true,
-                        "range": false,
-                        "format": "table"
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -9059,8 +9181,8 @@
                         "Time": true
                       },
                       "renameByName": {
-                        "domain": "Domain",
-                        "Value": "Queries"
+                        "Value": "Queries",
+                        "domain": "Domain"
                       }
                     }
                   }
@@ -9089,7 +9211,6 @@
                     },
                     "inspect": false
                   },
-                  "mappings": [],
                   "noValue": "-",
                   "thresholds": {
                     "mode": "absolute",
@@ -9138,9 +9259,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "sum by (source, source_name) (pihole_top_sources{job=\"integrations/pihole-exporter\"})",
+                        "format": "table",
                         "instant": true,
-                        "range": false,
-                        "format": "table"
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -9159,9 +9280,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "sum by (source, source_name) (pihole_top_sources_blocked{job=\"integrations/pihole-exporter\"})",
+                        "format": "table",
                         "instant": true,
-                        "range": false,
-                        "format": "table"
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -9187,10 +9308,10 @@
                         "Time": true
                       },
                       "renameByName": {
-                        "source": "Client",
-                        "source_name": "Name",
                         "Value #A": "Queries",
-                        "Value #B": "Blocked"
+                        "Value #B": "Blocked",
+                        "source": "Client",
+                        "source_name": "Name"
                       }
                     }
                   }
@@ -9219,7 +9340,6 @@
                     },
                     "inspect": false
                   },
-                  "mappings": [],
                   "noValue": "-",
                   "thresholds": {
                     "mode": "absolute",
@@ -9289,7 +9409,6 @@
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "mappings": [],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -9456,9 +9575,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "sum by (destination, destination_name) (pihole_forward_destinations{job=\"integrations/pihole-exporter\"})",
+                        "format": "table",
                         "instant": true,
-                        "range": false,
-                        "format": "table"
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -9477,9 +9596,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "max by (destination, destination_name) (pihole_forward_destinations_responsetime{job=\"integrations/pihole-exporter\"})",
+                        "format": "table",
                         "instant": true,
-                        "range": false,
-                        "format": "table"
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -9498,9 +9617,9 @@
                       "kind": "DataQuery",
                       "spec": {
                         "expr": "max by (destination, destination_name) (pihole_forward_destinations_responsevariance{job=\"integrations/pihole-exporter\"})",
+                        "format": "table",
                         "instant": true,
-                        "range": false,
-                        "format": "table"
+                        "range": false
                       },
                       "version": "v0"
                     },
@@ -9526,11 +9645,11 @@
                         "Time": true
                       },
                       "renameByName": {
-                        "destination": "Destination",
-                        "destination_name": "Name",
                         "Value #A": "Queries",
                         "Value #B": "Response time (s)",
-                        "Value #C": "Response variance"
+                        "Value #C": "Response variance",
+                        "destination": "Destination",
+                        "destination_name": "Name"
                       }
                     }
                   }
@@ -9559,7 +9678,6 @@
                     },
                     "inspect": false
                   },
-                  "mappings": [],
                   "noValue": "-",
                   "thresholds": {
                     "mode": "absolute",
@@ -9913,6 +10031,61 @@
           }
         }
       },
+      "pihole-scheduled-tasks": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "grafanacloud-logs"
+                      },
+                      "group": "loki",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "{service_name=\"pihole\"} |~ \"crond: USER .* cmd |Gravity database has been replaced\" | regexp \"(?P\u003ctask\u003elogrotate|updatechecker|updateGravity|Gravity database has been replaced)\" | line_format `{{ if eq .task \"logrotate\" }}Log rotation - started (result not logged){{ else if eq .task \"updatechecker\" }}Update check - started (result not logged){{ else if eq .task \"updateGravity\" }}Gravity update - started{{ else }}Gravity update - SUCCESS (database replaced){{ end }}`"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "",
+          "id": 435,
+          "links": [],
+          "subtitle": "Run times of Pi-hole cron jobs. Only the gravity update logs a result; log rotation and update check log only their start.",
+          "title": "Scheduled tasks (cron)",
+          "vizConfig": {
+            "group": "logs",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              },
+              "options": {
+                "dedupStrategy": "exact",
+                "enableLogDetails": true,
+                "showTime": true,
+                "sortOrder": "Descending",
+                "wrapLogMessage": true
+              }
+            },
+            "version": ""
+          }
+        }
+      },
       "pihole-status-ip": {
         "kind": "Panel",
         "spec": {
@@ -10156,10 +10329,10 @@
                                 "spec": {
                                   "element": {
                                     "kind": "ElementReference",
-                                    "name": "panel-29"
+                                    "name": "pihole-connected-devices"
                                   },
                                   "height": 4,
-                                  "width": 8,
+                                  "width": 3,
                                   "x": 0,
                                   "y": 0
                                 }
@@ -10173,7 +10346,7 @@
                                   },
                                   "height": 4,
                                   "width": 3,
-                                  "x": 8,
+                                  "x": 3,
                                   "y": 0
                                 }
                               },
@@ -10183,6 +10356,19 @@
                                   "element": {
                                     "kind": "ElementReference",
                                     "name": "panel-9"
+                                  },
+                                  "height": 4,
+                                  "width": 5,
+                                  "x": 6,
+                                  "y": 0
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-29"
                                   },
                                   "height": 4,
                                   "width": 5,
@@ -10580,7 +10766,7 @@
                             "rowHeightMode": "standard"
                           }
                         },
-                        "title": "WLAN \u0026 Devices"
+                        "title": "Wi-Fi \u0026 Devices"
                       }
                     },
                     {
@@ -11206,6 +11392,15 @@
                                 "spec": {
                                   "element": {
                                     "kind": "ElementReference",
+                                    "name": "pihole-scheduled-tasks"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "AutoGridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
                                     "name": "panel-405"
                                   }
                                 }
@@ -11583,7 +11778,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "Network / Fritz!Box + Wifi + Pi-hole",
+    "title": "Network / Fritz!Box + Wi-Fi + Pi-hole",
     "variables": [
       {
         "kind": "DatasourceVariable",
