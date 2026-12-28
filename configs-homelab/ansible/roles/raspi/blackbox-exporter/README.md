@@ -53,7 +53,7 @@ The FRITZ!Box uses Pi-hole by IP address, so the two IP probes are closest to wh
 
 Alloy finds the exporter with Docker discovery by the container name `blackbox-exporter`. Only the host that runs the container scrapes it; other hosts send no series for this job, not even `up=0`, and log no errors.
 
-The results are shown in the dashboard Network / Wifi & Fritz!Box, tab "Fritz!Box Status", row "Pi-hole HTTP & DNS Status".
+The results are shown in the dashboard Network / Wifi & Fritz!Box, tab "Overview", row "Pi-hole HTTP & DNS Status".
 
 ## Limits
 

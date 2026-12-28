@@ -16,8 +16,8 @@ Pi-hole runs as a Docker Compose service on `pi4-0002.fritz.box`, deployed by th
 
 Metrics and logs can also be inspected without SSH access, via Grafana Cloud:
 
-- [Pi-hole overview dashboard](https://sommerfeldio.grafana.net/d/services-pihole-overview/services-pi-hole-overview?from=now-6h&to=now&timezone=browser)
-- [Network dashboard](https://sommerfeldio.grafana.net/d/000000013), tab "Fritz!Box Status", row "Pi-hole HTTP & DNS Status": probes of Pi-hole from `pi5-0004` ([RasPi / Blackbox Exporter](../../homelab/ansible/roles/raspi/blackbox-exporter.md)). Read the probe status like this:
+- [Network dashboard](https://sommerfeldio.grafana.net/d/000000013?from=now-6h&to=now&timezone=browser), tab "Pi-hole Container": container health, resource usage and logs
+- The same dashboard, tab "Overview", row "Pi-hole HTTP & DNS Status": probes of Pi-hole from `pi5-0004` ([RasPi / Blackbox Exporter](../../homelab/ansible/roles/raspi/blackbox-exporter.md)). Read the probe status like this:
 
 | HTTP by name | HTTP by IP | DNS blocking | Look at                                                                                                        |
 |--------------|------------|--------------|----------------------------------------------------------------------------------------------------------------|
@@ -33,7 +33,7 @@ Metrics and logs can also be inspected without SSH access, via Grafana Cloud:
 {service_name="pihole"}
 ```
 
-- DNS metrics and the per-query log are in the dashboard's tab DNS. The query log alone, in Explore:
+- DNS metrics and the per-query log are in the dashboard's tab "Pi-hole DNS". The query log alone, in Explore:
 
 ```logql
 {job="integrations/pihole-queries"}
