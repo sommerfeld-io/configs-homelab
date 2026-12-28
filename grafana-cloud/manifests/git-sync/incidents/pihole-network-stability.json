@@ -1221,18 +1221,18 @@
                 "cellGap": 1,
                 "color": {
                   "exponent": 0.5,
-                  "fill": "dark-blue",
+                  "fill": "dark-orange",
                   "mode": "scheme",
                   "reverse": false,
                   "scale": "exponential",
-                  "scheme": "Blues",
+                  "scheme": "Oranges",
                   "steps": 64
                 },
                 "exemplars": {
                   "color": "rgba(255,0,255,0.7)"
                 },
                 "filterValues": {
-                  "le": 1e-09
+                  "le": 1e-9
                 },
                 "legend": {
                   "placement": "bottom",
@@ -1568,7 +1568,7 @@
           "description": "Durations of the DNS probes (dns-ip) against the cable IP (192.168.178.40) as a heatmap over time.",
           "id": 308,
           "links": [],
-          "title": "Pi-hole DNS Response Time Distribution",
+          "title": "Pi-hole DNS Response Time Distribution (by cable IP)",
           "vizConfig": {
             "group": "heatmap",
             "kind": "VizConfig",
@@ -1610,14 +1610,14 @@
                   "mode": "scheme",
                   "reverse": false,
                   "scale": "exponential",
-                  "scheme": "Blues",
+                  "scheme": "Purples",
                   "steps": 64
                 },
                 "exemplars": {
                   "color": "rgba(255,0,255,0.7)"
                 },
                 "filterValues": {
-                  "le": 1e-09
+                  "le": 1e-9
                 },
                 "legend": {
                   "placement": "bottom",
@@ -1679,7 +1679,7 @@
           "description": "Success/failure of the DNS probes (dns-ip) against the cable IP (192.168.178.40).",
           "id": 309,
           "links": [],
-          "title": "Pi-hole DNS Probe Result",
+          "title": "Pi-hole DNS Probe Result (by cable IP)",
           "vizConfig": {
             "group": "state-timeline",
             "kind": "VizConfig",
@@ -1830,14 +1830,14 @@
                   "mode": "scheme",
                   "reverse": false,
                   "scale": "exponential",
-                  "scheme": "Blues",
+                  "scheme": "Purples",
                   "steps": 64
                 },
                 "exemplars": {
                   "color": "rgba(255,0,255,0.7)"
                 },
                 "filterValues": {
-                  "le": 1e-09
+                  "le": 1e-9
                 },
                 "legend": {
                   "placement": "bottom",
@@ -1949,7 +1949,7 @@
                   "color": "rgba(255,0,255,0.7)"
                 },
                 "filterValues": {
-                  "le": 1e-09
+                  "le": 1e-9
                 },
                 "legend": {
                   "placement": "bottom",
@@ -2587,7 +2587,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "pihole-status-ip"
+                          "name": "pihole-status-ip-wifi"
                         },
                         "height": 8,
                         "width": 12,
@@ -2600,7 +2600,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "pihole-status-ip-wifi"
+                          "name": "pihole-latency-ip-wifi"
                         },
                         "height": 8,
                         "width": 12,
@@ -2613,7 +2613,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "pihole-latency-ip"
+                          "name": "pihole-status-ip"
                         },
                         "height": 8,
                         "width": 12,
@@ -2626,7 +2626,7 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "pihole-latency-ip-wifi"
+                          "name": "pihole-latency-ip"
                         },
                         "height": 8,
                         "width": 12,
