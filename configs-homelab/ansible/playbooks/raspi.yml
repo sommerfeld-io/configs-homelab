@@ -102,7 +102,7 @@
         - fritz-box-exporter
 
 # Probes Pi-hole on pi4-0002. Runs on another node on purpose, so that the probes
-# cross the network and also fail when pi4-0002 drops off the Wi-Fi.
+# cross the network and also fail when pi4-0002 drops off the network.
 - name: Install and configure pi5-0004 specifics
   hosts: pi5-0004.fritz.box
   gather_facts: true

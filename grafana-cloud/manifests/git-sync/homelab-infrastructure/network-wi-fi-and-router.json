@@ -4538,7 +4538,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "min by (probe) (probe_success{job=\"integrations/blackbox-exporter\"})",
+                        "expr": "min by (probe) (probe_success{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"} or probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"})",
                         "instant": true,
                         "legendFormat": "{{probe}}",
                         "range": false
@@ -4553,7 +4553,7 @@
               "transformations": []
             }
           },
-          "description": "Result of the last blackbox probe from another Pi. HTTP opens the admin page by host name and by IP address. DNS blocking asks Pi-hole for a blocked domain and expects 0.0.0.0. No data means that the exporter or its host is down.",
+          "description": "Result of the last blackbox probe from another Pi. HTTP opens the admin page by host name and by both IP addresses: cable (192.168.178.40) and Wi-Fi (192.168.178.22). DNS blocking asks Pi-hole on the cable IP for a blocked domain and expects 0.0.0.0. No data means that the exporter or its host is down.",
           "id": 301,
           "links": [],
           "title": "Pi-hole Probe Status",
@@ -4611,12 +4611,24 @@
                   {
                     "matcher": {
                       "id": "byName",
+                      "options": "http-ip-cable"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "HTTP by IP (cable)"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
                       "options": "http-ip"
                     },
                     "properties": [
                       {
                         "id": "displayName",
-                        "value": "HTTP by IP"
+                        "value": "HTTP by IP (Wi-Fi)"
                       }
                     ]
                   },
@@ -4675,7 +4687,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "avg by (probe) (avg_over_time(probe_success{job=\"integrations/blackbox-exporter\"}[$__range]))",
+                        "expr": "avg by (probe) (avg_over_time(probe_success{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"}[$__range]) or avg_over_time(probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{probe}}",
                         "range": false
@@ -4690,7 +4702,7 @@
               "transformations": []
             }
           },
-          "description": "Share of successful probes in the selected time range. Times without probe results (exporter or its host down) are not counted.",
+          "description": "Share of successful probes in the selected time range. Times without probe results (exporter or its host down) are not counted. DNS counts the cable IP (192.168.178.40) only.",
           "id": 302,
           "links": [],
           "title": "Pi-hole Uptime",
@@ -4738,12 +4750,24 @@
                   {
                     "matcher": {
                       "id": "byName",
+                      "options": "http-ip-cable"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "HTTP by IP (cable)"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
                       "options": "http-ip"
                     },
                     "properties": [
                       {
                         "id": "displayName",
-                        "value": "HTTP by IP"
+                        "value": "HTTP by IP (Wi-Fi)"
                       }
                     ]
                   },
@@ -4802,7 +4826,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "avg by (probe) (avg_over_time(probe_duration_seconds{job=\"integrations/blackbox-exporter\"}[$__range]))",
+                        "expr": "avg by (probe) (avg_over_time(probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"}[$__range]) or avg_over_time(probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{probe}}",
                         "range": false
@@ -4817,7 +4841,7 @@
               "transformations": []
             }
           },
-          "description": "Average probe duration in the selected time range. Failed probes are included: a timeout raises the average, a refused connection lowers it.",
+          "description": "Average probe duration in the selected time range. Failed probes are included: a timeout raises the average, a refused connection lowers it. DNS counts the cable IP (192.168.178.40) only.",
           "id": 303,
           "links": [],
           "title": "Pi-hole Avg Response Time",
@@ -4863,12 +4887,24 @@
                   {
                     "matcher": {
                       "id": "byName",
+                      "options": "http-ip-cable"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "HTTP by IP (cable)"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
                       "options": "http-ip"
                     },
                     "properties": [
                       {
                         "id": "displayName",
-                        "value": "HTTP by IP"
+                        "value": "HTTP by IP (Wi-Fi)"
                       }
                     ]
                   },
@@ -7830,7 +7866,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\"}",
+                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}",
                         "legendFormat": "{{probe}}",
                         "range": true
                       },
@@ -7846,7 +7882,7 @@
               "transformations": []
             }
           },
-          "description": "Durations of the DNS probes (dns-ip) as a heatmap over time.",
+          "description": "Durations of the DNS probes (dns-ip) against the cable IP (192.168.178.40) as a heatmap over time.",
           "id": 308,
           "links": [],
           "title": "Pi-hole DNS Response Time Distribution",
@@ -8754,7 +8790,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\"}",
+                        "expr": "probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}",
                         "legendFormat": "DNS",
                         "range": true
                       },
@@ -8770,7 +8806,7 @@
               "transformations": []
             }
           },
-          "description": "Success/failure of the DNS probes (dns-ip).",
+          "description": "Success/failure of the DNS probes (dns-ip) against the cable IP (192.168.178.40).",
           "id": 309,
           "links": [],
           "title": "Pi-hole DNS Probe Result",
@@ -9838,7 +9874,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"http-ip\"}",
+                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"http-ip-cable\"}",
                         "legendFormat": "{{probe}}",
                         "range": true
                       },
@@ -9854,10 +9890,10 @@
               "transformations": []
             }
           },
-          "description": "Durations of the HTTP probes by IP address, as a heatmap over time.",
+          "description": "Durations of the HTTP probes by cable IP address (192.168.178.40), as a heatmap over time.",
           "id": 307,
           "links": [],
-          "title": "Pi-hole Response Time Distribution (by IP)",
+          "title": "Pi-hole Response Time Distribution (by cable IP)",
           "vizConfig": {
             "group": "heatmap",
             "kind": "VizConfig",
@@ -10105,7 +10141,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (class) (label_replace(count_over_time(count_values by (probe) (\"code\", probe_http_status_code{job=\"integrations/blackbox-exporter\", probe=\"http-ip\"})[$__interval:30s]), \"class\", \"${1}xx\", \"code\", \"([0-9])[0-9]*\"))",
+                        "expr": "sum by (class) (label_replace(count_over_time(count_values by (probe) (\"code\", probe_http_status_code{job=\"integrations/blackbox-exporter\", probe=\"http-ip-cable\"})[$__interval:30s]), \"class\", \"${1}xx\", \"code\", \"([0-9])[0-9]*\"))",
                         "legendFormat": "{{class}}",
                         "range": true
                       },
@@ -10121,10 +10157,10 @@
               "transformations": []
             }
           },
-          "description": "Number of HTTP probes by IP address per status code class.",
+          "description": "Number of HTTP probes by cable IP address (192.168.178.40) per status code class.",
           "id": 306,
           "links": [],
-          "title": "Pi-hole HTTP Status Codes (by IP)",
+          "title": "Pi-hole HTTP Status Codes (by cable IP)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -10298,6 +10334,1119 @@
                   "mode": "multi",
                   "sort": "none"
                 }
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-connection-timeline": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "max by (interfacetype) (gateway_host_active{hostname=\"fritz.repeater\"} == 1)",
+                        "legendFormat": "{{interfacetype}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "interval": "30s"
+              },
+              "transformations": []
+            }
+          },
+          "description": "How the repeater is connected according to the FRITZ!Box, over time: Wi-Fi or cable. A gap means that the FRITZ!Box did not list it as active, or that pi4-0002, which runs the FRITZ!Box exporter, was offline.",
+          "id": 507,
+          "links": [],
+          "title": "Repeater Connection Type",
+          "vizConfig": {
+            "group": "state-timeline",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "fixedColor": "green",
+                    "mode": "fixed"
+                  },
+                  "custom": {
+                    "axisPlacement": "auto",
+                    "fillOpacity": 70,
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineWidth": 0,
+                    "spanNulls": false
+                  },
+                  "mappings": [
+                    {
+                      "options": {
+                        "1": {
+                          "color": "green",
+                          "text": "Active"
+                        }
+                      },
+                      "type": "value"
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "802.11"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Wi-Fi"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Ethernet"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "Cable"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "alignValue": "left",
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "mergeValues": true,
+                "rowHeight": 0.9,
+                "showValue": "never",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-device": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "gateway_host_active{hostname=\"fritz.repeater\"}",
+                        "format": "table",
+                        "instant": true,
+                        "interval": "",
+                        "intervalFactor": 1,
+                        "legendFormat": ""
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "filterFieldsByName",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "include": {
+                        "names": [
+                          "hostname",
+                          "interfacetype",
+                          "ipaddress",
+                          "macaddress",
+                          "Value"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {
+                        "Value": 0,
+                        "hostname": 1,
+                        "interfacetype": 2,
+                        "ipaddress": 3,
+                        "macaddress": 4
+                      },
+                      "renameByName": {
+                        "Value": "Status",
+                        "hostname": "Hostname",
+                        "interfacetype": "Connection Type",
+                        "ipaddress": "IP",
+                        "macaddress": "MAC"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "How the FRITZ!Box sees the repeater. WLAN means that the repeater reaches the FRITZ!Box over Wi-Fi, LAN means by cable.",
+          "id": 505,
+          "links": [],
+          "title": "Repeater in the FRITZ!Box Device List",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "center",
+                    "cellOptions": {
+                      "type": "color-text"
+                    },
+                    "filterable": true,
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "mappings": [
+                    {
+                      "options": {
+                        "0": {
+                          "color": "orange",
+                          "index": 0,
+                          "text": "inactive"
+                        },
+                        "1": {
+                          "color": "green",
+                          "index": 1,
+                          "text": "active"
+                        },
+                        "802.11": {
+                          "color": "blue",
+                          "index": 2,
+                          "text": "WLAN"
+                        },
+                        "Ethernet": {
+                          "color": "purple",
+                          "index": 3,
+                          "text": "LAN"
+                        }
+                      },
+                      "type": "value"
+                    }
+                  ],
+                  "noValue": "-",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "super-light-blue",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": []
+              },
+              "options": {
+                "cellHeight": "md",
+                "frameIndex": 0,
+                "showHeader": true,
+                "showRowNumbers": false,
+                "sortBy": [
+                  {
+                    "desc": true,
+                    "displayName": "Status"
+                  }
+                ],
+                "zebraStriping": false
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-latency": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"repeater-http-ip\"}",
+                        "legendFormat": "{{probe}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "interval": "30s"
+              },
+              "transformations": []
+            }
+          },
+          "description": "Durations of the HTTP probes of the repeater (192.168.178.35), as a heatmap over time.",
+          "id": 509,
+          "links": [],
+          "title": "Repeater Response Time Distribution",
+          "vizConfig": {
+            "group": "heatmap",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "scaleDistribution": {
+                      "type": "linear"
+                    }
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "calculate": true,
+                "calculation": {
+                  "xBuckets": {
+                    "mode": "count",
+                    "value": "60"
+                  },
+                  "yBuckets": {
+                    "mode": "size",
+                    "scale": {
+                      "log": 2,
+                      "type": "log"
+                    }
+                  }
+                },
+                "cellGap": 1,
+                "color": {
+                  "exponent": 0.5,
+                  "fill": "dark-blue",
+                  "mode": "scheme",
+                  "reverse": false,
+                  "scale": "exponential",
+                  "scheme": "Blues",
+                  "steps": 64
+                },
+                "exemplars": {
+                  "color": "rgba(255,0,255,0.7)"
+                },
+                "filterValues": {
+                  "le": 1e-09
+                },
+                "legend": {
+                  "placement": "bottom",
+                  "show": true
+                },
+                "rowsFrame": {
+                  "layout": "auto"
+                },
+                "tooltip": {
+                  "mode": "single",
+                  "showColorScale": false,
+                  "yHistogram": false
+                },
+                "yAxis": {
+                  "axisPlacement": "left",
+                  "reverse": false,
+                  "unit": "s"
+                }
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-outages": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "resets(probe_success{job=\"integrations/blackbox-exporter\", probe=\"repeater-http-ip\"}[$__range])",
+                        "instant": true,
+                        "legendFormat": "Repeater",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "How often the probe changed from up to down in the selected time range. Outages shorter than the scrape interval of 30 seconds can be missed.",
+          "id": 504,
+          "links": [],
+          "title": "Repeater Outages",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 1
+                      },
+                      {
+                        "color": "red",
+                        "value": 5
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "vertical",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-probe-timeline": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "probe_success{job=\"integrations/blackbox-exporter\", probe=\"repeater-http-ip\"}",
+                        "legendFormat": "Repeater",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "probe_success{job=\"integrations/blackbox-exporter\", probe=\"http-ip-cable\"}",
+                        "legendFormat": "Pi-hole (cable IP)",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "interval": "30s"
+              },
+              "transformations": []
+            }
+          },
+          "description": "Success/failure of the probes of the repeater and of Pi-hole on its cable IP. When both fail at the same time, look at the repeater and its connection to the FRITZ!Box, or at pi5-0004, which runs the probes.",
+          "id": 506,
+          "links": [],
+          "title": "Repeater and Pi-hole Probe Results",
+          "vizConfig": {
+            "group": "state-timeline",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "fixedColor": "green",
+                    "mode": "fixed"
+                  },
+                  "custom": {
+                    "axisPlacement": "auto",
+                    "fillOpacity": 70,
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineWidth": 0,
+                    "spanNulls": false
+                  },
+                  "mappings": [
+                    {
+                      "options": {
+                        "0": {
+                          "color": "red",
+                          "text": "Failure"
+                        },
+                        "1": {
+                          "color": "green",
+                          "text": "Success"
+                        }
+                      },
+                      "type": "value"
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "alignValue": "left",
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "mergeValues": true,
+                "rowHeight": 0.9,
+                "showValue": "never",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-response-time": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "avg_over_time(probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"repeater-http-ip\"}[$__range])",
+                        "instant": true,
+                        "legendFormat": "Repeater",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Average probe duration in the selected time range. Failed probes are included: a timeout raises the average, a refused connection lowers it.",
+          "id": 503,
+          "links": [],
+          "title": "Repeater Avg Response Time",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 0.5
+                      },
+                      {
+                        "color": "red",
+                        "value": 2
+                      }
+                    ]
+                  },
+                  "unit": "s"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "vertical",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-status": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "probe_success{job=\"integrations/blackbox-exporter\", probe=\"repeater-http-ip\"}",
+                        "instant": true,
+                        "legendFormat": "Repeater",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Result of the last HTTP probe of the repeater web interface (192.168.178.35) from pi5-0004. No data means that the exporter or its host is down.",
+          "id": 501,
+          "links": [],
+          "title": "Repeater Probe Status",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "mappings": [
+                    {
+                      "options": {
+                        "0": {
+                          "color": "red",
+                          "index": 0,
+                          "text": "Down"
+                        },
+                        "1": {
+                          "color": "green",
+                          "index": 1,
+                          "text": "Up"
+                        }
+                      },
+                      "type": "value"
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "red",
+                        "value": 0
+                      },
+                      {
+                        "color": "green",
+                        "value": 1
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "vertical",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-status-codes": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (class) (label_replace(count_over_time(count_values by (probe) (\"code\", probe_http_status_code{job=\"integrations/blackbox-exporter\", probe=\"repeater-http-ip\"})[$__interval:30s]), \"class\", \"${1}xx\", \"code\", \"([0-9])[0-9]*\"))",
+                        "legendFormat": "{{class}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {
+                "interval": "1m"
+              },
+              "transformations": []
+            }
+          },
+          "description": "Number of HTTP probes of the repeater (192.168.178.35) per status code class. No response covers timeouts and refused connections.",
+          "id": 508,
+          "links": [],
+          "title": "Repeater HTTP Status Codes",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "bars",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "decimals": 0,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "red",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "1xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "purple",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "2xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "3xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "4xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "orange",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "5xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "0xx"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "displayName",
+                        "value": "No response"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "sum"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "sortBy": "Name",
+                  "sortDesc": false
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.4.0-50351026126"
+          }
+        }
+      },
+      "repeater-uptime": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${prometheus_datasource}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "avg_over_time(probe_success{job=\"integrations/blackbox-exporter\", probe=\"repeater-http-ip\"}[$__range])",
+                        "instant": true,
+                        "legendFormat": "Repeater",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Share of successful probes in the selected time range. Times without probe results (exporter or its host down) are not counted.",
+          "id": 502,
+          "links": [],
+          "title": "Repeater Uptime",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 2,
+                  "max": 1,
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "red",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 0.9
+                      },
+                      {
+                        "color": "green",
+                        "value": 0.99
+                      }
+                    ]
+                  },
+                  "unit": "percentunit"
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "vertical",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
               }
             },
             "version": "13.4.0-50351026126"
@@ -11012,6 +12161,178 @@
                 }
               },
               "title": "Fritz!Box Details"
+            }
+          },
+          {
+            "kind": "TabsLayoutTab",
+            "spec": {
+              "layout": {
+                "kind": "RowsLayout",
+                "spec": {
+                  "rows": [
+                    {
+                      "kind": "RowsLayoutRow",
+                      "spec": {
+                        "collapse": false,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-status"
+                                  },
+                                  "height": 4,
+                                  "width": 6,
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-uptime"
+                                  },
+                                  "height": 4,
+                                  "width": 6,
+                                  "x": 6,
+                                  "y": 0
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-response-time"
+                                  },
+                                  "height": 4,
+                                  "width": 6,
+                                  "x": 12,
+                                  "y": 0
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-outages"
+                                  },
+                                  "height": 4,
+                                  "width": 6,
+                                  "x": 18,
+                                  "y": 0
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-device"
+                                  },
+                                  "height": 4,
+                                  "width": 24,
+                                  "x": 0,
+                                  "y": 4
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "title": "Status"
+                      }
+                    },
+                    {
+                      "kind": "RowsLayoutRow",
+                      "spec": {
+                        "collapse": false,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-probe-timeline"
+                                  },
+                                  "height": 8,
+                                  "width": 12,
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-connection-timeline"
+                                  },
+                                  "height": 8,
+                                  "width": 12,
+                                  "x": 12,
+                                  "y": 0
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "title": "Connection"
+                      }
+                    },
+                    {
+                      "kind": "RowsLayoutRow",
+                      "spec": {
+                        "collapse": false,
+                        "layout": {
+                          "kind": "GridLayout",
+                          "spec": {
+                            "items": [
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-status-codes"
+                                  },
+                                  "height": 8,
+                                  "width": 12,
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "repeater-latency"
+                                  },
+                                  "height": 8,
+                                  "width": 12,
+                                  "x": 12,
+                                  "y": 0
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "title": "HTTP Probe"
+                      }
+                    }
+                  ]
+                }
+              },
+              "title": "Fritz!Box Repeater Status"
             }
           },
           {

@@ -1,8 +1,8 @@
 # Role: RasPi / Blackbox Exporter
 
-This role deploys the [Prometheus blackbox exporter](https://github.com/prometheus/blackbox_exporter) as a Docker Compose service on `pi5-0004`. It checks from the outside whether [Pi-hole](https://pi-hole.net) on `pi4-0002` answers over HTTP and whether its DNS still blocks ads.
+This role deploys the [Prometheus blackbox exporter](https://github.com/prometheus/blackbox_exporter) as a Docker Compose service on `pi5-0004`. It checks from the outside whether [Pi-hole](https://pi-hole.net) on `pi4-0002` answers over HTTP and whether its DNS still blocks ads. It also checks whether the FRITZ!Repeater answers over HTTP.
 
-The exporter runs on another node than Pi-hole on purpose. On `pi4-0002` a probe of its own IP address would never cross the Wi-Fi, so the probe would stay green while the node is unreachable for everyone else.
+The exporter runs on another node than Pi-hole on purpose. On `pi4-0002` a probe of its own IP addresses would never cross the network, so the probe would stay green while the node is unreachable for everyone else.
 
 `files/docker-compose.yml` and `files/blackbox.yml` are plain, static files (no Ansible templating) copied to `{{ raspi_blackbox_exporter_path }}`. The stack restarts when one of them changed. The role checks that the exporter itself serves metrics, not that Pi-hole is up, so a Pi-hole outage does not fail the deployment.
 
@@ -23,6 +23,8 @@ flowchart TB
         dns["Pi-hole DNS<br/>port 53"]
     end
 
+    repeater["FRITZ!Repeater<br/>web interface"]
+
     subgraph cloud["Grafana Cloud"]
         prom["Prometheus"]
         dashboard["Dashboard<br/>Network / Fritz!Box + Wifi + Pi-hole"]
@@ -31,8 +33,10 @@ flowchart TB
     alloy -->|"scrapes /probe<br/>every 30s"| blackbox
     blackbox -.->|"name lookup<br/>for http-name"| router
     blackbox -->|"http-name<br/>HTTP by name"| web
-    blackbox -->|"http-ip<br/>HTTP by IP"| web
-    blackbox -->|"dns-ip<br/>blocked domain"| dns
+    blackbox -->|"http-ip-cable<br/>HTTP by cable IP"| web
+    blackbox -->|"http-ip<br/>HTTP by Wi-Fi IP"| web
+    blackbox -->|"dns-ip<br/>blocked domain,<br/>cable IP"| dns
+    blackbox -->|"repeater-http-ip<br/>HTTP by IP"| repeater
     alloy -->|"sends<br/>probe results"| prom
     prom --> dashboard
 ```
@@ -43,22 +47,26 @@ Alloy starts each probe: it asks the exporter on the same node to probe one targ
 
 `files/blackbox.yml` defines how to probe (the modules). What to probe is set in the fleet-wide Alloy config (`configs-homelab/ansible/roles/grafana-cloud/alloy`, `files/config.alloy`), which scrapes the exporter every 30 seconds as job `integrations/blackbox-exporter`:
 
-| Label `probe` | Target                             | Module                | Succeeds when                                                     |
-|---------------|------------------------------------|-----------------------|-------------------------------------------------------------------|
-| `http-name`   | `http://pi4-0002.fritz.box/admin/` | `http_2xx`            | the admin page answers with 2xx after redirects                   |
-| `http-ip`     | `http://192.168.178.22/admin/`     | `http_2xx`            | same, without name resolution                                     |
-| `dns-ip`      | `192.168.178.22:53`                | `dns_pihole_blocking` | the A record of the blocked domain `doubleclick.net` is `0.0.0.0` |
+| Label `probe`      | Target                                 | Module                | Succeeds when                                                     |
+|--------------------|----------------------------------------|-----------------------|-------------------------------------------------------------------|
+| `http-name`        | `http://pi4-0002.fritz.box/admin/`     | `http_2xx`            | the admin page answers with 2xx after redirects                   |
+| `http-ip-cable`    | `http://192.168.178.40/admin/` (cable) | `http_2xx`            | same, without name resolution                                     |
+| `http-ip`          | `http://192.168.178.22/admin/` (Wi-Fi) | `http_2xx`            | same, on the old Wi-Fi IP                                         |
+| `dns-ip`           | `192.168.178.40:53` (cable)            | `dns_pihole_blocking` | the A record of the blocked domain `doubleclick.net` is `0.0.0.0` |
+| `repeater-http-ip` | `http://192.168.178.35/` (repeater)    | `http_2xx`            | the web interface of the repeater answers with 2xx                |
 
-The FRITZ!Box uses Pi-hole by IP address, so the two IP probes are closest to what the network depends on. Pi-hole answers `/` with `404`, therefore the HTTP probes use `/admin/`. All probes use IPv4.
+The FRITZ!Box uses Pi-hole by its cable IP `192.168.178.40`, so `http-ip-cable` and `dns-ip` are closest to what the network depends on. The Wi-Fi IP `192.168.178.22` is probed over HTTP only. Pi-hole answers `/` with `404`, therefore the HTTP probes use `/admin/`. All probes use IPv4.
 
 Alloy finds the exporter with Docker discovery by the container name `blackbox-exporter`. Only the host that runs the container scrapes it; other hosts send no series for this job, not even `up=0`, and log no errors.
 
-The results are shown in the dashboard Network / Fritz!Box + Wifi + Pi-hole, tab "Overview", row "Pi-hole HTTP & DNS Status".
+The results are shown in the dashboard Network / Fritz!Box + Wifi + Pi-hole, tab "Overview", row "Pi-hole HTTP & DNS Status". The dashboard Pi-hole Network Stability (folder `incidents`) shows the same row with separate charts for the cable IP and the Wi-Fi IP. The results for the repeater are in the tab "Fritz!Box Repeater Status" of the network dashboard.
 
 ## Limits
 
 - When the exporter or `pi5-0004` is down, the series stop instead of dropping to `0`. The dashboard shows a gap, and the uptime percentage does not count that time.
 - When `pi5-0004` itself loses its network connection, all probes fail although Pi-hole is fine. Check the tab "Wi-Fi" of the same dashboard for `pi5-0004`.
+- `http-ip` shows whether the Wi-Fi IP answers, not which way the packets took. Both interfaces of `pi4-0002` are in the same subnet, so Linux may answer for the Wi-Fi IP over the cable.
+- The repeater is probed by its IP address `192.168.178.35`. When the FRITZ!Box gives it another address, the probe fails although the repeater is fine.
 - During a Pi-hole outage `pi5-0004` may be unable to resolve the Grafana Cloud host names. The results then reach Grafana Cloud late.
 - Disabling blocking in Pi-hole on purpose, or allowing `doubleclick.net`, turns the DNS probe red.
 
@@ -84,11 +92,13 @@ task homelab:molecule:test:raspi
 
 ```bash
 curl -s 'http://pi5-0004.fritz.box:9115/probe?module=http_2xx&target=http://pi4-0002.fritz.box/admin/' | grep ^probe_success
+curl -s 'http://pi5-0004.fritz.box:9115/probe?module=http_2xx&target=http://192.168.178.40/admin/' | grep ^probe_success
 curl -s 'http://pi5-0004.fritz.box:9115/probe?module=http_2xx&target=http://192.168.178.22/admin/' | grep ^probe_success
-curl -s 'http://pi5-0004.fritz.box:9115/probe?module=dns_pihole_blocking&target=192.168.178.22:53' | grep ^probe_success
+curl -s 'http://pi5-0004.fritz.box:9115/probe?module=http_2xx&target=http://192.168.178.35/' | grep ^probe_success
+curl -s 'http://pi5-0004.fritz.box:9115/probe?module=dns_pihole_blocking&target=192.168.178.40:53' | grep ^probe_success
 ```
 
-In Grafana Explore, `probe_success{job="integrations/blackbox-exporter"}` returns three series with `instance="pi5-0004"`.
+In Grafana Explore, `probe_success{job="integrations/blackbox-exporter"}` returns five series with `instance="pi5-0004"`.
 
 ## Default Variables
 

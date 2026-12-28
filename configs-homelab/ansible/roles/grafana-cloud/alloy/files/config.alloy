@@ -603,7 +603,32 @@ discovery.relabel "blackbox_pihole_http_name" {
 	}
 }
 
-// The router uses Pi-hole by IP, not by name.
+// The router uses Pi-hole by its cable IP, not by name.
+discovery.relabel "blackbox_pihole_http_ip_cable" {
+	targets = discovery.relabel.blackbox_exporter.output
+
+	rule {
+		target_label = "__param_module"
+		replacement  = "http_2xx"
+	}
+
+	rule {
+		target_label = "__param_target"
+		replacement  = "http://192.168.178.40/admin/"
+	}
+
+	rule {
+		target_label = "target"
+		replacement  = "http://192.168.178.40/admin/"
+	}
+
+	rule {
+		target_label = "probe"
+		replacement  = "http-ip-cable"
+	}
+}
+
+// The old Wi-Fi IP of the same node. HTTP only: DNS is probed on the cable IP.
 discovery.relabel "blackbox_pihole_http_ip" {
 	targets = discovery.relabel.blackbox_exporter.output
 
@@ -638,12 +663,12 @@ discovery.relabel "blackbox_pihole_dns_ip" {
 
 	rule {
 		target_label = "__param_target"
-		replacement  = "192.168.178.22:53"
+		replacement  = "192.168.178.40:53"
 	}
 
 	rule {
 		target_label = "target"
-		replacement  = "192.168.178.22:53"
+		replacement  = "192.168.178.40:53"
 	}
 
 	rule {
@@ -652,11 +677,38 @@ discovery.relabel "blackbox_pihole_dns_ip" {
 	}
 }
 
+// The FRITZ!Repeater: its web interface answers / with 200.
+discovery.relabel "blackbox_repeater_http_ip" {
+	targets = discovery.relabel.blackbox_exporter.output
+
+	rule {
+		target_label = "__param_module"
+		replacement  = "http_2xx"
+	}
+
+	rule {
+		target_label = "__param_target"
+		replacement  = "http://192.168.178.35/"
+	}
+
+	rule {
+		target_label = "target"
+		replacement  = "http://192.168.178.35/"
+	}
+
+	rule {
+		target_label = "probe"
+		replacement  = "repeater-http-ip"
+	}
+}
+
 prometheus.scrape "integrations_blackbox_exporter" {
 	targets = array.concat(
 		discovery.relabel.blackbox_pihole_http_name.output,
+		discovery.relabel.blackbox_pihole_http_ip_cable.output,
 		discovery.relabel.blackbox_pihole_http_ip.output,
 		discovery.relabel.blackbox_pihole_dns_ip.output,
+		discovery.relabel.blackbox_repeater_http_ip.output,
 	)
 	forward_to = [prometheus.remote_write.metrics_service.receiver]
 	job_name   = "integrations/blackbox-exporter"
