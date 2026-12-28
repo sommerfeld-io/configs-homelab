@@ -316,7 +316,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "dsType": "prometheus",
-                        "expr": "gateway_uptime_seconds",
+                        "expr": "gateway_uptime_seconds{gateway=\"fritz.box\"}",
                         "format": "table",
                         "groupBy": [
                           {
@@ -442,7 +442,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "gateway_device_modelname",
+                        "expr": "gateway_device_modelname{gateway=\"fritz.box\"}",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -1419,7 +1419,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "count(gateway_host_active{interfacetype=\"802.11\"} \u003e 0) or vector(0)",
+                        "expr": "count(gateway_host_active{gateway=\"fritz.box\", interfacetype=\"802.11\"} \u003e 0) or vector(0)",
                         "instant": true,
                         "legendFormat": "Wi-Fi"
                       },
@@ -1439,7 +1439,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "count(gateway_host_active{interfacetype=\"Ethernet\"} \u003e 0) or vector(0)",
+                        "expr": "count(gateway_host_active{gateway=\"fritz.box\", interfacetype=\"Ethernet\"} \u003e 0) or vector(0)",
                         "instant": true,
                         "legendFormat": "LAN"
                       },

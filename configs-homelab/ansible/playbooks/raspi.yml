@@ -96,8 +96,12 @@
     - ansible.builtin.include_role:
         name: ../roles/raspi/pihole
 
+    # apply: a tag on include_role alone selects only the include, not the role's tasks.
     - ansible.builtin.include_role:
         name: ../roles/raspi/fritz-box-exporter
+        apply:
+          tags:
+            - fritz-box-exporter
       tags:
         - fritz-box-exporter
 
