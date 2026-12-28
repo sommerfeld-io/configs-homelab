@@ -46,6 +46,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "dsType": "prometheus",
+                        "editorMode": "code",
                         "expr": "gateway_connection_status{connection=\"IP\"}",
                         "groupBy": [
                           {
@@ -56,10 +57,11 @@
                           }
                         ],
                         "interval": "",
-                        "legendFormat": "",
+                        "legendFormat": "{{gateway}}",
                         "measurement": "fritzbox_value",
                         "orderByTime": "ASC",
                         "policy": "default",
+                        "range": true,
                         "resultFormat": "time_series",
                         "select": [
                           [
@@ -150,8 +152,8 @@
               "options": {
                 "colorMode": "background",
                 "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "horizontal",
+                "justifyMode": "center",
+                "orientation": "auto",
                 "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
@@ -161,7 +163,7 @@
                   "values": false
                 },
                 "showPercentChange": false,
-                "textMode": "auto",
+                "textMode": "value_and_name",
                 "wideLayout": true
               }
             },
@@ -1862,12 +1864,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "rgba(245, 54, 54, 0.9)",
+                        "color": "blue",
                         "value": 0
-                      },
-                      {
-                        "color": "green",
-                        "value": 1
                       }
                     ]
                   },
@@ -3615,12 +3613,8 @@
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "rgba(245, 54, 54, 0.9)",
+                        "color": "blue",
                         "value": 0
-                      },
-                      {
-                        "color": "green",
-                        "value": 1
                       }
                     ]
                   },
@@ -4377,7 +4371,7 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "none",
                 "justifyMode": "center",
                 "orientation": "vertical",
@@ -4717,11 +4711,11 @@
                       },
                       {
                         "color": "orange",
-                        "value": 0.95
+                        "value": 0.9
                       },
                       {
                         "color": "green",
-                        "value": 0.995
+                        "value": 0.99
                       }
                     ]
                   },
@@ -5111,8 +5105,8 @@
                   "calcs": [
                     "sum"
                   ],
-                  "displayMode": "table",
-                  "placement": "right",
+                  "displayMode": "list",
+                  "placement": "bottom",
                   "showLegend": true,
                   "sortBy": "Name",
                   "sortDesc": false
@@ -6572,8 +6566,8 @@
                   "calcs": [
                     "sum"
                   ],
-                  "displayMode": "table",
-                  "placement": "right",
+                  "displayMode": "list",
+                  "placement": "bottom",
                   "showLegend": true,
                   "sortBy": "Name",
                   "sortDesc": false
@@ -6614,10 +6608,10 @@
                                 "spec": {
                                   "element": {
                                     "kind": "ElementReference",
-                                    "name": "panel-10"
+                                    "name": "panel-29"
                                   },
                                   "height": 4,
-                                  "width": 4,
+                                  "width": 8,
                                   "x": 0,
                                   "y": 0
                                 }
@@ -6627,11 +6621,11 @@
                                 "spec": {
                                   "element": {
                                     "kind": "ElementReference",
-                                    "name": "panel-29"
+                                    "name": "panel-10"
                                   },
                                   "height": 4,
-                                  "width": 7,
-                                  "x": 4,
+                                  "width": 3,
+                                  "x": 8,
                                   "y": 0
                                 }
                               },
@@ -6684,6 +6678,8 @@
                       "kind": "RowsLayoutRow",
                       "spec": {
                         "collapse": false,
+                        "fillScreen": false,
+                        "hideHeader": false,
                         "layout": {
                           "kind": "GridLayout",
                           "spec": {
@@ -6706,7 +6702,7 @@
                                 "spec": {
                                   "element": {
                                     "kind": "ElementReference",
-                                    "name": "panel-302"
+                                    "name": "panel-303"
                                   },
                                   "height": 4,
                                   "width": 8,
@@ -6719,7 +6715,7 @@
                                 "spec": {
                                   "element": {
                                     "kind": "ElementReference",
-                                    "name": "panel-303"
+                                    "name": "panel-302"
                                   },
                                   "height": 4,
                                   "width": 8,
@@ -6745,7 +6741,7 @@
                                 "spec": {
                                   "element": {
                                     "kind": "ElementReference",
-                                    "name": "pihole-status-ip"
+                                    "name": "panel-305"
                                   },
                                   "height": 8,
                                   "width": 12,
@@ -6758,7 +6754,7 @@
                                 "spec": {
                                   "element": {
                                     "kind": "ElementReference",
-                                    "name": "panel-305"
+                                    "name": "pihole-status-ip"
                                   },
                                   "height": 8,
                                   "width": 12,
