@@ -1661,7 +1661,7 @@
                       "spec": {
                         "editorMode": "code",
                         "expr": "probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}",
-                        "legendFormat": "DNS",
+                        "legendFormat": "{{target}}",
                         "range": true
                       },
                       "version": "v0"
