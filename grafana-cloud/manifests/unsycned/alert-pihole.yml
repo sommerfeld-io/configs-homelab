@@ -52,14 +52,14 @@ groups:
               maxDataPoints: 43200
               refId: C
               type: threshold
-        dashboardUid: services-pihole-overview
-        panelId: 8
+        dashboardUid: "000000013"
+        panelId: 408
         noDataState: NoData
         execErrState: Error
         for: 15m
         annotations:
-          __dashboardUid__: services-pihole-overview
-          __panelId__: "8"
+          __dashboardUid__: "000000013"
+          __panelId__: "408"
           description: Alert in case Pi-hole is not up and running
           runbook_url: https://github.com/sommerfeld-io/configs-homelab/blob/main/docs/incidents/runbooks/pihole.md
           summary: Alert in case Pi-hole is not up and running

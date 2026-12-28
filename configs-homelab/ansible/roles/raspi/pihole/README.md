@@ -38,7 +38,7 @@ ls -l /opt/pihole/logs/
 sudo -u alloy head -1 /opt/pihole/logs/pihole.log
 ```
 
-In Grafana Explore: `up{job="integrations/pihole-exporter"}` is `1` for `pi4-0002` only, and `{job="integrations/pihole-queries"}` returns lines. The [Pi-hole dashboard](https://sommerfeldio.grafana.net/d/services-pihole-overview/services-pi-hole-overview) shows both in its tab DNS.
+In Grafana Explore: `up{job="integrations/pihole-exporter"}` is `1` for `pi4-0002` only, and `{job="integrations/pihole-queries"}` returns lines. The [network dashboard](https://sommerfeldio.grafana.net/d/000000013) shows both in its tab "Pi-hole DNS".
 
 ## Default Variables
 
