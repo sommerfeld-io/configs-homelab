@@ -676,15 +676,6 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "alloy-versions"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
                           "name": "uptime"
                         }
                       }
@@ -708,11 +699,37 @@
                       }
                     }
                   ],
-                  "maxColumnCount": 4,
+                  "maxColumnCount": 3,
                   "rowHeightMode": "standard"
                 }
               },
               "title": "Nodes"
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": false,
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "columnWidthMode": "standard",
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "alloy-versions"
+                        }
+                      }
+                    }
+                  ],
+                  "maxColumnCount": 1,
+                  "rowHeightMode": "standard"
+                }
+              },
+              "title": "Versions"
             }
           },
           {
