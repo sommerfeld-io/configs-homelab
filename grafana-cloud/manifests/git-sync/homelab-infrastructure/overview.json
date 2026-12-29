@@ -199,7 +199,7 @@
                         "value": 0
                       },
                       {
-                        "color": "yellow",
+                        "color": "orange",
                         "value": 0.75
                       },
                       {
@@ -343,10 +343,11 @@
                 "legend": {
                   "calcs": [
                     "lastNotNull",
+                    "mean",
                     "max"
                   ],
                   "displayMode": "table",
-                  "placement": "bottom",
+                  "placement": "right",
                   "showLegend": true
                 },
                 "tooltip": {
@@ -412,7 +413,7 @@
                         "value": 0
                       },
                       {
-                        "color": "yellow",
+                        "color": "orange",
                         "value": 0.75
                       },
                       {
@@ -556,10 +557,11 @@
                 "legend": {
                   "calcs": [
                     "lastNotNull",
+                    "mean",
                     "max"
                   ],
                   "displayMode": "table",
-                  "placement": "bottom",
+                  "placement": "right",
                   "showLegend": true
                 },
                 "tooltip": {
@@ -615,17 +617,17 @@
             "spec": {
               "fieldConfig": {
                 "defaults": {
+                  "color": {
+                    "fixedColor": "blue",
+                    "mode": "fixed"
+                  },
                   "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "blue",
                         "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
                       }
                     ]
                   },
@@ -634,9 +636,9 @@
                 "overrides": []
               },
               "options": {
-                "colorMode": "none",
+                "colorMode": "background",
                 "graphMode": "none",
-                "justifyMode": "auto",
+                "justifyMode": "center",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
                 "reduceOptions": {
@@ -674,15 +676,6 @@
                       "spec": {
                         "element": {
                           "kind": "ElementReference",
-                          "name": "alloy-versions"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
                           "name": "uptime"
                         }
                       }
@@ -711,6 +704,32 @@
                 }
               },
               "title": "Nodes"
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": false,
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "columnWidthMode": "standard",
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "alloy-versions"
+                        }
+                      }
+                    }
+                  ],
+                  "maxColumnCount": 1,
+                  "rowHeightMode": "standard"
+                }
+              },
+              "title": "Versions"
             }
           },
           {
