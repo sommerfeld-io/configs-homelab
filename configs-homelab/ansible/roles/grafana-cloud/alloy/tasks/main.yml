@@ -196,11 +196,13 @@
             path: "{{ alloy_release_dir }}/{{ alloy_release_asset }}.zip"
             state: absent
 
-        - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Check extracted binary
-          ansible.builtin.stat:
-            path: "{{ alloy_release_dir }}/{{ alloy_release_asset }}"
-            get_checksum: false
-          register: alloy_release_binary
+    # Outside the block on purpose: a skipped task still overwrites its registered
+    # variable, so inside it a host that already has the binary would lose .stat.
+    - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Check extracted binary
+      ansible.builtin.stat:
+        path: "{{ alloy_release_dir }}/{{ alloy_release_asset }}"
+        get_checksum: false
+      register: alloy_release_binary
 
     - name: Grafana Cloud  ----  Alloy  ----  Arch  ----  Install official binary
       when: alloy_release_binary.stat.exists
