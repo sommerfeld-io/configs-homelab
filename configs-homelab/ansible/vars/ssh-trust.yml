@@ -38,4 +38,5 @@ ssh_trust_pairs:
   - { src: caprica.fritz.box, dest: pi4-0006.fritz.box }
 
   # DigitalOcean
+  - { src: picon.fritz.box, dest: 164.90.238.181 }
   - { src: caprica.fritz.box, dest: 164.90.238.181 }
