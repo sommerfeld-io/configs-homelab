@@ -56,33 +56,33 @@
     - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/atuin
 
-- name: Install and configure pi4-0005 specifics
-  hosts: pi4-0005.fritz.box
-  gather_facts: true
-  become: true
-  vars_files:
-    - ../vars/main.yml
-    - ../vars/raspi.yml
-  tasks:
-    - ansible.builtin.include_role:
-        name: ../roles/common/mount-disk
-      vars:
-        mount_disk_uuid: "c9a69508-2ed1-4d74-9494-72da540a1421" # run `sudo blkid` to get ID
-        mount_disk_path: "/mnt/data"
+# - name: Install and configure pi4-0005 specifics
+#   hosts: pi4-0005.fritz.box
+#   gather_facts: true
+#   become: true
+#   vars_files:
+#     - ../vars/main.yml
+#     - ../vars/raspi.yml
+#   tasks:
+#     - ansible.builtin.include_role:
+#         name: ../roles/common/mount-disk
+#       vars:
+#         mount_disk_uuid: "c9a69508-2ed1-4d74-9494-72da540a1421" # run `sudo blkid` to get ID
+#         mount_disk_path: "/mnt/data"
 
-- name: Install and configure pi4-0006 specifics
-  hosts: pi4-0006.fritz.box
-  gather_facts: true
-  become: true
-  vars_files:
-    - ../vars/main.yml
-    - ../vars/raspi.yml
-  tasks:
-    - ansible.builtin.include_role:
-        name: ../roles/common/mount-disk
-      vars:
-        mount_disk_uuid: "68a36c9f-9a1b-40e9-9bf4-fd2b6b6eeeef" # run `sudo blkid` to get ID
-        mount_disk_path: "/mnt/data"
+# - name: Install and configure pi4-0006 specifics
+#   hosts: pi4-0006.fritz.box
+#   gather_facts: true
+#   become: true
+#   vars_files:
+#     - ../vars/main.yml
+#     - ../vars/raspi.yml
+#   tasks:
+#     - ansible.builtin.include_role:
+#         name: ../roles/common/mount-disk
+#       vars:
+#         mount_disk_uuid: "68a36c9f-9a1b-40e9-9bf4-fd2b6b6eeeef" # run `sudo blkid` to get ID
+#         mount_disk_path: "/mnt/data"
 
 - name: Install and configure pi4-0002 specifics
   hosts: pi4-0002.fritz.box
@@ -95,11 +95,9 @@
   tasks:
     - ansible.builtin.include_role:
         name: ../roles/raspi/pihole
-
-    # apply: a tag on include_role alone selects only the include, not the role's tasks.
     - ansible.builtin.include_role:
         name: ../roles/raspi/fritz-box-exporter
-        apply:
+        apply: # apply: a tag on include_role alone selects only the include, not the role's tasks.
           tags:
             - fritz-box-exporter
       tags:
@@ -115,10 +113,9 @@
     - ../vars/main.yml
     - ../vars/raspi.yml
   tasks:
-    # apply: a tag on include_role alone selects only the include, not the role's tasks.
     - ansible.builtin.include_role:
         name: ../roles/raspi/blackbox-exporter
-        apply:
+        apply: # apply: a tag on include_role alone selects only the include, not the role's tasks.
           tags:
             - blackbox-exporter
       tags:
@@ -182,3 +179,16 @@
         path: "{{ fantasy_hockey_pi_path }}"
         state: absent
       when: fantasy_hockey_pi_dir.stat.exists
+
+# Reverts the commented-out mount-disk plays for pi4-0005 and pi4-0006 above. Unmounts the disk,
+# removes its fstab entry and deletes the mount point only if it is empty. The data on the disk
+# stays untouched. Does nothing once the fstab entry is gone.
+- name: Remove the external disk mounts from pi4-0005 and pi4-0006
+  hosts: pi4-0005.fritz.box:pi4-0006.fritz.box
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Mount Disk Cleanup  ----  Unmount the disk and remove it from fstab
+      ansible.posix.mount:
+        path: /mnt/data
+        state: absent
