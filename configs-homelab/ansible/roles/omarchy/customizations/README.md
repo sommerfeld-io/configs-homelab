@@ -64,6 +64,16 @@ The settings live in the user's dconf database (`~/.config/dconf/user`). Because
 
 Tasks for this customization live in `tasks/file-manager/`.
 
+### Clock Format (`clock`)
+
+Sets the date format of the clock in the Omarchy bar (Quickshell) to `{{ customizations_clock_format }}`, e.g. `Tuesday 2026-12-29 08:51` instead of Omarchy's default `Tuesday 08:51`. The value uses Qt date format syntax, not strftime. The alternate and vertical formats are left alone.
+
+The format is the `format` option of the `omarchy.clock` widget in `~/.config/omarchy/shell.json`. The current value is read with `omarchy bar get` and only written when it differs, with `omarchy bar set` as `{{ default_user }}`. The running shell then updates that one option and keeps the rest of the file. When the format has to change but no Omarchy shell is running (nobody logged in to the desktop), the play fails with a message. Hosts without `omarchy-bar` are skipped.
+
+> **:bulb: NOTE:** A right click on the clock switches to the next format and saves it in the same `format` option, so the next playbook run sets it back to `{{ customizations_clock_format }}`.
+
+Tasks for this customization live in `tasks/clock/`.
+
 ## Expected Variables
 
 | Variable             | Description                                                          |
@@ -74,11 +84,12 @@ Tasks for this customization live in `tasks/file-manager/`.
 
 The following variables are optional and have default values:
 
-| Variable                                        | Description                                                                           | Default           |
-|-------------------------------------------------|---------------------------------------------------------------------------------------|-------------------|
-| `{{ customizations_github_theme_name }}`        | Name of the installed theme (the target directory under `~/.config/omarchy/themes/`)  | `github-dark`     |
-| `{{ customizations_default_browser }}`          | Desktop file (`xdg-settings`/`mimeapps.list` entry) set as the system default browser | `firefox.desktop` |
-| `{{ customizations_file_manager_show_hidden }}` | Whether the file manager (and GTK file dialogs) show hidden files in every folder     | `true`            |
+| Variable                                        | Description                                                                           | Default                 |
+|-------------------------------------------------|---------------------------------------------------------------------------------------|-------------------------|
+| `{{ customizations_github_theme_name }}`        | Name of the installed theme (the target directory under `~/.config/omarchy/themes/`)  | `github-dark`           |
+| `{{ customizations_default_browser }}`          | Desktop file (`xdg-settings`/`mimeapps.list` entry) set as the system default browser | `firefox.desktop`       |
+| `{{ customizations_file_manager_show_hidden }}` | Whether the file manager (and GTK file dialogs) show hidden files in every folder     | `true`                  |
+| `{{ customizations_clock_format }}`             | Format of the clock in the Omarchy bar (Qt date format syntax)                        | `dddd yyyy-MM-dd HH:mm` |
 
 ## Requirements
 

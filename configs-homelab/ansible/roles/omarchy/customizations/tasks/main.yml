@@ -10,3 +10,6 @@
 
 - name: Omarchy Customizations  ----  File Manager
   ansible.builtin.import_tasks: file-manager/main.yml
+
+- name: Omarchy Customizations  ----  Clock
+  ansible.builtin.import_tasks: clock/main.yml
