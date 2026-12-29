@@ -3,6 +3,9 @@
   hosts: raspi
   gather_facts: true
   become: true
+  module_defaults:
+    ansible.builtin.apt:
+      lock_timeout: "{{ apt_lock_timeout }}"
   vars_files:
     - ../vars/main.yml
     - ../vars/raspi.yml
@@ -88,6 +91,9 @@
   hosts: pi4-0002.fritz.box
   gather_facts: true
   become: true
+  module_defaults:
+    ansible.builtin.apt:
+      lock_timeout: "{{ apt_lock_timeout }}"
   vars_files:
     - ../vars/main.yml
     - ../vars/raspi.yml

@@ -7,3 +7,7 @@ dir_repos_sommerfeld_io_archive: "{{ dir_repos }}/sommerfeld-io-archive"
 dir_repos_sebastian_sommerfeld_io: "{{ dir_repos }}/sebastian-sommerfeld-io"
 dir_repos_fbbrunnenbau: "{{ dir_repos }}/fb-brunnenbau"
 docker_stacks_dir: "/home/{{ default_user }}/.docker-stacks"
+
+# Seconds the apt tasks wait for the dpkg lock. unattended-upgrades can hold the lock for a long
+# time, e.g. after a boot, and the module default of 60 seconds then fails the playbook run.
+apt_lock_timeout: 1800
