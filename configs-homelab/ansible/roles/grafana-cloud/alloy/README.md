@@ -22,7 +22,7 @@ So on Arch the role:
 - replaces `ExecStart` in the systemd override (`/etc/systemd/system/grafana-alloy.service.d/override.conf`) with the packaged line pointing at `/usr/local/bin/alloy`,
 - sets `RestartSec=5s` in the same override. At boot Alloy exits until DNS resolves the `remotecfg` host; with the default 100 ms, 5 failed starts fell within systemd's 10 s start limit and the unit stayed in `start-limit-hit`.
 
-`alloy --version` of the official build shows `branch: HEAD`, a short revision and `tags: gore2regex,netgo,embedalloyui,promtail_journal_enabled`. The Arch package shows an empty branch, `build user: archlinux` and `tags: unknown`. With `latest`, each run of the role installs a new release once GitHub publishes it. Debian hosts install the apt package; `alloy_version` does not apply there.
+`alloy --version` of the official build shows `branch: HEAD`, a short revision and `tags: gore2regex,netgo,embedalloyui,promtail_journal_enabled`. The Arch package shows an empty branch, `build user: archlinux` and `tags: unknown`. With `latest`, each run of the role installs a new release once GitHub publishes it. Debian hosts upgrade to the newest version in Grafana's APT repository on each run; `alloy_version` does not apply there.
 
 ## Beyla
 
@@ -68,7 +68,7 @@ The fleet config scrapes a blackbox exporter as job `integrations/blackbox-expor
 
 ## Restarts
 
-Alloy restarts through the `Restart Alloy` handler (with a systemd daemon reload), only when the config, the environment file, the systemd override, the GitHub token file, the binary capabilities or the docker group membership changed. A second run with nothing changed restarts nothing.
+Alloy restarts through the `Restart Alloy` handler (with a systemd daemon reload), only when the Debian package, the config, the environment file, the systemd override, the GitHub token file, the binary capabilities or the docker group membership changed. A second run with nothing changed restarts nothing.
 
 ## Environments
 

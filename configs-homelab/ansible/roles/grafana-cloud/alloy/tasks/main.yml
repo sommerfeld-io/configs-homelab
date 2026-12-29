@@ -45,7 +45,8 @@
         name:
           - alloy
         update_cache: true
-        state: present
+        state: latest
+      notify: Restart Alloy
 
     - name: Grafana Cloud  ----  Alloy  ----  Debian  ----  Ensure Alloy binary has necessary eBPF capabilities
       when: alloy_fleet_extras | bool

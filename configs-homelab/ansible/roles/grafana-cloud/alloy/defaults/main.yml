@@ -26,5 +26,5 @@ alloy_fleet_extras: true
 # newest stable release, or a version such as "1.22.0" to pin it.
 # The grafana-alloy package from Arch's extra repo is a plain go build without the
 # embedded Beyla binary and without journal support, so beyla.ebpf fails there.
-# Debian installs the apt package; this variable does not apply there.
+# Debian always installs the latest apt package; this variable does not apply there.
 alloy_version: latest
