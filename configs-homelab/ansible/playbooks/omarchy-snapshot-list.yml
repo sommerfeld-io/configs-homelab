@@ -7,7 +7,7 @@
   gather_facts: true # needed for os_family
   become: true
   tasks:
-    # Same guards as the omarchy/snapshot role: only Arch hosts with snapper installed.
+    # Same guards as the omarchy-snapshot role: only Arch hosts with snapper installed.
     - name: Omarchy Snapshot  ----  Arch
       when: ansible_facts['os_family'] == "Archlinux"
       block:

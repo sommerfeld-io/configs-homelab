@@ -8,7 +8,7 @@ tasks:
       PLAYBOOK: cleanup.yml
     desc: &ansible-desc HOST ONLY | Run Ansible playbook | {{ .PLAYBOOK }}
     cmds: &ansible-cmd
-      - git submodule update --remote
+      - git submodule update --init --recursive --remote
       - ansible-playbook "playbooks/{{ .PLAYBOOK }}" --inventory hosts.yml --ask-become-pass --ask-vault-pass {{ .CLI_ARGS }}
 
   all:
@@ -32,6 +32,12 @@ tasks:
   ollama:
     vars:
       PLAYBOOK: ollama.yml
+    desc: *ansible-desc
+    cmds: *ansible-cmd
+
+  omarchy:customizations:
+    vars:
+      PLAYBOOK: omarchy-customizations.yml
     desc: *ansible-desc
     cmds: *ansible-cmd
 
@@ -69,7 +75,7 @@ tasks:
   raspi:fantasy-hockey-cleanup:
     desc: HOST ONLY | Remove the old fantasy hockey deployment from pi4-0002 (raspi.yml, tag fantasy-hockey-cleanup)
     cmds:
-      - git submodule update --remote
+      - git submodule update --init --recursive --remote
       # --limit: the other plays in raspi.yml still gather facts, so an unreachable Pi would fail the run.
       - >-
         ansible-playbook "playbooks/raspi.yml" --inventory hosts.yml --ask-become-pass --ask-vault-pass

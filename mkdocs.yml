@@ -76,6 +76,7 @@ nav:
           - Grafana Agents: homelab/ansible/playbooks/grafana-agents.md
           - Netaudit: homelab/ansible/playbooks/netaudit.md
           - Ollama: homelab/ansible/playbooks/ollama.md
+          - Omarchy Customizations: homelab/ansible/playbooks/omarchy-customizations.md
           - Omarchy Snapshot Create: homelab/ansible/playbooks/omarchy-snapshot-create.md
           - Omarchy Snapshot List: homelab/ansible/playbooks/omarchy-snapshot-list.md
           - Ping: homelab/ansible/playbooks/ping.md
@@ -97,10 +98,6 @@ nav:
           - Netaudit / Service Detection: homelab/ansible/roles/netaudit/service-detection.md
           - Netaudit / TLS Certificates: homelab/ansible/roles/netaudit/tls-certificates.md
           - Netaudit / Web Services: homelab/ansible/roles/netaudit/web-services.md
-          - Omarchy / Customizations: homelab/ansible/roles/omarchy/customizations.md
-          - Omarchy / Monitor Config: homelab/ansible/roles/omarchy/monitor-config.md
-          - Omarchy / Plugins: homelab/ansible/roles/omarchy/plugins.md
-          - Omarchy / Snapshot: homelab/ansible/roles/omarchy/snapshot.md
           - RasPi / Blackbox Exporter: homelab/ansible/roles/raspi/blackbox-exporter.md
           - RasPi / Fritz-Box Exporter: homelab/ansible/roles/raspi/fritz-box-exporter.md
           - RasPi / Pi-hole: homelab/ansible/roles/raspi/pihole.md

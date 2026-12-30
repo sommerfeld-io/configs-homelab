@@ -59,10 +59,6 @@
     - ansible.builtin.include_role:
         name: ../roles/common/taskfile-dev
     - ansible.builtin.include_role:
-        name: ../roles/omarchy/monitor-config
-    - ansible.builtin.include_role:
-        name: ../roles/omarchy/customizations
-    - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/ansible
     - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/conky
@@ -75,8 +71,6 @@
     - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/node
         tasks_from: main
-    - ansible.builtin.include_role:
-        name: ../roles/omarchy/plugins
     - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/eza
     - ansible.builtin.include_role:
@@ -107,3 +101,6 @@
         tasks_from: modules-ai
     - ansible.builtin.include_role:
         name: ../roles/ansible-roles-collection/claude
+
+- name: Include Ansible Playbook to customize Omarchy workstations
+  ansible.builtin.import_playbook: ./omarchy-customizations.yml

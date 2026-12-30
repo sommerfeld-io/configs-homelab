@@ -1,6 +1,6 @@
 ---
 # Creates a snapper snapshot of Omarchy workstations (at most once per day, see the
-# omarchy/snapshot role). Imported at the top of desktop.yml so the snapshot is taken
+# omarchy-snapshot role). Imported at the top of desktop.yml so the snapshot is taken
 # before any provisioning changes, and runnable on its own via `task homelab:ansible:omarchy:snapshot:create`.
 - name: Snapshot Omarchy workstations
   hosts: omarchy
@@ -9,7 +9,7 @@
   tasks:
     - name: Omarchy Snapshot  ----  Create snapshot
       ansible.builtin.include_role:
-        name: ../roles/omarchy/snapshot
+        name: ../roles/ansible-roles-collection/omarchy-snapshot
 
 # Show all snapshots afterwards, so the new (or reused) rollback point is visible in the output.
 - name: Include Ansible Playbook to list all snapshots of Omarchy workstations
