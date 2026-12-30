@@ -21,6 +21,23 @@
       ansible.builtin.assert:
         that: taskfile.stat.exists
 
+    - name: Check shared taskfiles were copied
+      ansible.builtin.stat:
+        path: "/home/molecule/.taskfiles/{{ item }}"
+      loop:
+        - taskfile-docker.yml
+        - taskfile-dockerhub.yml
+        - taskfile-git.yml
+        - taskfile-system.yml
+      register: shared_taskfiles
+
+    - name: Assert shared taskfiles exist
+      ansible.builtin.assert:
+        that: item.stat.exists
+      loop: "{{ shared_taskfiles.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
     - name: Check .bashrc does not contain TASK_X_REMOTE_TASKFILES
       ansible.builtin.command: grep -q 'TASK_X_REMOTE_TASKFILES=' /home/molecule/.bashrc
       register: bashrc_grep

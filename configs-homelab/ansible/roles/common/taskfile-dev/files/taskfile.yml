@@ -1,26 +1,16 @@
 ---
 version: '3.42.1'
 
+includes:
+  docker: ./.taskfiles/taskfile-docker.yml
+  dockerhub: ./.taskfiles/taskfile-dockerhub.yml
+  git: ./.taskfiles/taskfile-git.yml
+  # Internal, because system:info below extends the shared task
+  system-common:
+    taskfile: ./.taskfiles/taskfile-system.yml
+    internal: true
+
 tasks:
-
-  dockerhub:login:
-    desc: Log in to Docker Hub and the Docker Hardened Images registry (dhi.io)
-    interactive: true
-    cmds:
-      - docker login
-      - docker login dhi.io
-
-  # ===============================================================================================
-
-  docker:stack:portainer:
-    vars:
-      STACK: portainer
-    desc: Run stack {{ .STACK }} in foreground
-    dir: &docker-stack-dir ~/.docker-stacks/{{ .STACK }}
-    cmds:
-      - docker compose up
-
-  # ===============================================================================================
 
   screen:caprica:
     vars: &screen-vars
@@ -105,7 +95,6 @@ tasks:
   system:info:
     desc: 'Show system information'
     cmds:
-      - hostnamectl
-      - 'echo -e " ${B}Ubuntu Codename:${D} $(lsb_release -c | cut -f2)"'
+      - task: system-common:info
       - for: ["[c]hromium", "[f]irefox"]
         cmd: ps aux | grep -i '{{ .ITEM }}' | awk '{sum+=$6} END {print sum/1024 " MiB"}'

@@ -1,0 +1,4 @@
+---
+# Folder for the shared taskfiles from files/includes. The taskfiles in files/ include them
+# by the static path ./.taskfiles, so change both together.
+taskfile_dev_includes_dir: "/home/{{ default_user }}/.taskfiles"

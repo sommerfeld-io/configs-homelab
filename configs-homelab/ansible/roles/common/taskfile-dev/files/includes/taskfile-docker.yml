@@ -1,0 +1,12 @@
+---
+version: '3.42.1'
+
+tasks:
+
+  stack:portainer:
+    vars:
+      STACK: portainer
+    desc: Run stack {{ .STACK }} in foreground
+    dir: ~/.docker-stacks/{{ .STACK }}
+    cmds:
+      - docker compose up

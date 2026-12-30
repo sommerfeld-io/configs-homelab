@@ -1,0 +1,11 @@
+---
+version: '3.42.1'
+
+tasks:
+
+  login:
+    desc: Log in to Docker Hub and the Docker Hardened Images registry (dhi.io)
+    interactive: true
+    cmds:
+      - docker login
+      - docker login dhi.io

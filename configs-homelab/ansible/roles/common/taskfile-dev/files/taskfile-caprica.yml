@@ -1,26 +1,13 @@
 ---
 version: '3.42.1'
 
+includes:
+  docker: ./.taskfiles/taskfile-docker.yml
+  dockerhub: ./.taskfiles/taskfile-dockerhub.yml
+  git: ./.taskfiles/taskfile-git.yml
+  system: ./.taskfiles/taskfile-system.yml
+
 tasks:
-
-  dockerhub:login:
-    desc: Log in to Docker Hub and the Docker Hardened Images registry (dhi.io)
-    interactive: true
-    cmds:
-      - docker login
-      - docker login dhi.io
-
-  # ===============================================================================================
-
-  docker:stack:portainer:
-    vars:
-      STACK: portainer
-    desc: Run stack {{ .STACK }} in foreground
-    dir: &docker-stack-dir ~/.docker-stacks/{{ .STACK }}
-    cmds:
-      - docker compose up
-
-  # ===============================================================================================
 
   user:cylon:
     desc: 'Switch to the cylon AI user (login shell)'
@@ -37,11 +24,3 @@ tasks:
       USER: sebastian
     cmds:
       - su - {{ .USER }}
-
-  # ===============================================================================================
-
-  system:info:
-    desc: 'Show system information'
-    cmds:
-      - hostnamectl
-      - 'echo -e " ${B}Ubuntu Codename:${D} $(lsb_release -c | cut -f2)"'

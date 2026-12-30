@@ -1,0 +1,57 @@
+---
+version: '3.42.1'
+
+tasks:
+
+  checkout:default-branch:
+    desc: 'Checkout the default branch (main, master or develop) in all git repos directly below the current folder'
+    dir: '{{ .USER_WORKING_DIR }}'
+    silent: true
+    cmds:
+      - |
+        failed=""
+        for repo in */; do
+          repo="${repo%/}"
+          [ -e "$repo/.git" ] || continue
+          echo "=== $repo"
+          default=""
+          for branch in main master develop; do
+            if git -C "$repo" show-ref --verify --quiet "refs/heads/$branch" ||
+              git -C "$repo" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+              default="$branch"
+              break
+            fi
+          done
+          if [ -z "$default" ]; then
+            echo "ERROR: $repo has no main, master or develop branch" >&2
+            failed="$failed $repo"
+          elif ! git -C "$repo" switch "$default"; then
+            echo "ERROR: $repo could not switch to $default" >&2
+            failed="$failed $repo"
+          fi
+        done
+        if [ -n "$failed" ]; then
+          echo "ERROR: failed for:$failed" >&2
+          exit 1
+        fi
+
+  cleanup:branches:
+    desc: 'Delete merged local branches (gh poi) in all git repos directly below the current folder'
+    dir: '{{ .USER_WORKING_DIR }}'
+    silent: true
+    cmds:
+      - |
+        failed=""
+        for repo in */; do
+          repo="${repo%/}"
+          [ -e "$repo/.git" ] || continue
+          echo "=== $repo"
+          if ! (cd "$repo" && gh poi); then
+            echo "ERROR: gh poi failed in $repo" >&2
+            failed="$failed $repo"
+          fi
+        done
+        if [ -n "$failed" ]; then
+          echo "ERROR: failed for:$failed" >&2
+          exit 1
+        fi
