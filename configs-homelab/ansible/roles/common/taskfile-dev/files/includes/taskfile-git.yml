@@ -4,13 +4,13 @@ version: '3.42.1'
 tasks:
 
   checkout:default-branch:
-    desc: 'Checkout the default branch (main, master or develop) in all git repos directly below the current folder'
+    desc: 'Checkout the default branch (main, master or develop) in all git repos (also hidden ones) directly below the current folder'
     dir: '{{ .USER_WORKING_DIR }}'
     silent: true
     cmds:
       - |
         failed=""
-        for repo in */; do
+        for repo in */ .[!.]*/; do
           repo="${repo%/}"
           [ -e "$repo/.git" ] || continue
           echo "=== $repo"
@@ -36,13 +36,13 @@ tasks:
         fi
 
   cleanup:branches:
-    desc: 'Delete merged local branches (gh poi) in all git repos directly below the current folder'
+    desc: 'Delete merged local branches (gh poi) in all git repos (also hidden ones) directly below the current folder'
     dir: '{{ .USER_WORKING_DIR }}'
     silent: true
     cmds:
       - |
         failed=""
-        for repo in */; do
+        for repo in */ .[!.]*/; do
           repo="${repo%/}"
           [ -e "$repo/.git" ] || continue
           echo "=== $repo"
