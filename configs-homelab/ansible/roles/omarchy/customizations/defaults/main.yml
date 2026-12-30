@@ -1,6 +1,0 @@
----
-customizations_github_theme_name: github-dark
-customizations_default_browser: firefox.desktop
-customizations_file_manager_show_hidden: true
-# Qt date format syntax (not strftime), see https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method
-customizations_clock_format: dddd yyyy-MM-dd HH:mm

@@ -1,8 +1,0 @@
----
-galaxy_info:
-  role_name: customizations
-  description: Omarchy specific customizations that do not fit into any other role
-  author: sommerfeld-io
-  license: MIT
-  min_ansible_version: "2.22.0"
-dependencies: []

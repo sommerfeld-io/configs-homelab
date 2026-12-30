@@ -1,0 +1,19 @@
+---
+# Applies the Omarchy specific roles (monitor layout, customizations, shell plugins) to
+# Omarchy workstations. Imported at the end of desktop.yml, because the shell plugins use CLIs
+# that desktop.yml installs (gh, gcx, docker), and runnable on its own via
+# `task homelab:ansible:omarchy:customizations`.
+- name: Customize Omarchy workstations
+  hosts: omarchy
+  gather_facts: true # the roles need os_family and env
+  become: true
+  tasks:
+    - name: Omarchy Customizations  ----  Monitor config
+      ansible.builtin.include_role:
+        name: ../roles/ansible-roles-collection/omarchy-monitor-config
+    - name: Omarchy Customizations  ----  Customizations
+      ansible.builtin.include_role:
+        name: ../roles/ansible-roles-collection/omarchy-customizations
+    - name: Omarchy Customizations  ----  Plugins
+      ansible.builtin.include_role:
+        name: ../roles/ansible-roles-collection/omarchy-plugins
