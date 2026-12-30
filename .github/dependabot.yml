@@ -100,11 +100,13 @@ updates:
     schedule:
       interval: weekly
 
-  # Brings the skills submodule along, in the version committed in ansible-roles-collection. .task and
-  # .vscode are not listed, they are updated with `task cleanup:update`.
+  # All submodules in one pull request. ansible-roles-collection also brings the Claude skills, in
+  # the version committed there.
   - package-ecosystem: gitsubmodule
     directory: /
-    allow:
-      - dependency-name: configs-homelab/ansible/roles/ansible-roles-collection
     schedule:
       interval: weekly
+    groups:
+      submodules:
+        patterns:
+          - "*"
