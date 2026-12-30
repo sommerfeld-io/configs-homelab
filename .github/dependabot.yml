@@ -99,3 +99,12 @@ updates:
     directory: /grafana-cloud/opentofu
     schedule:
       interval: weekly
+
+  # Brings the skills submodule along, in the version committed in ansible-roles-collection. .task and
+  # .vscode are not listed, they are updated with `task cleanup:update`.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    allow:
+      - dependency-name: configs-homelab/ansible/roles/ansible-roles-collection
+    schedule:
+      interval: weekly
