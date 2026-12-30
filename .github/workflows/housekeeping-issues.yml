@@ -9,6 +9,11 @@ on:
     types:
       - opened
       - assigned
+    paths-ignore:
+      # Git submodules
+      - '.task'
+      - '.vscode'
+      - 'configs-homelab/ansible/roles/ansible-roles-collection'
 
 jobs:
   housekeeping-issues:
