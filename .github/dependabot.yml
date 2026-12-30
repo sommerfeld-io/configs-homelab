@@ -99,3 +99,16 @@ updates:
     directory: /grafana-cloud/opentofu
     schedule:
       interval: weekly
+
+  # All submodules in one pull request. ansible-roles-collection also brings the Claude skills, in
+  # the version committed there.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: daily # Monday to Friday
+      time: "11:30"
+      timezone: Europe/Berlin
+    groups:
+      submodules:
+        patterns:
+          - "*"

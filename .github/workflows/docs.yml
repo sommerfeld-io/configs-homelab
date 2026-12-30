@@ -18,6 +18,10 @@ on:
       - '.vscode/**'
       - '.gitkeep'
       - 'grafana-cloud/manifests/git-sync/**'
+      # Git submodules
+      - '.task'
+      - '.vscode'
+      - 'configs-homelab/ansible/roles/ansible-roles-collection'
   workflow_run:
     workflows: ["Pipeline: Commit + Test", "Pipeline: Release"]
     types: [completed]

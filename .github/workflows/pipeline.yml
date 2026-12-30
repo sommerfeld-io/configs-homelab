@@ -14,6 +14,10 @@ on:
       - '.vscode/**'
       - '.gitkeep'
       - 'grafana-cloud/manifests/git-sync/**'
+      # Git submodules
+      - '.task'
+      - '.vscode'
+      - 'configs-homelab/ansible/roles/ansible-roles-collection'
   schedule:
     - cron: '0 1 * * 2'
 
