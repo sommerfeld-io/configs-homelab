@@ -83,6 +83,13 @@ tasks:
     desc: *ssh-connect-desc
     cmds: *ssh-connect-cmd
 
+  ssh:connect:pi4-0007:
+    vars:
+      USER: sebastian
+      HOST: pi4-0007.fritz.box
+    desc: *ssh-connect-desc
+    cmds: *ssh-connect-cmd
+
   ssh:connect:pi5-0004:
     vars:
       USER: sebastian

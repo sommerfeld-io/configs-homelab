@@ -26,16 +26,19 @@ ssh_trust_pairs:
   - { src: picon.fritz.box, dest: pi5-0004.fritz.box }
   - { src: picon.fritz.box, dest: pi4-0005.fritz.box }
   - { src: picon.fritz.box, dest: pi4-0006.fritz.box }
+  - { src: picon.fritz.box, dest: pi4-0007.fritz.box }
 
   - { src: kobol.fritz.box, dest: pi4-0002.fritz.box }
   - { src: kobol.fritz.box, dest: pi5-0004.fritz.box }
   - { src: kobol.fritz.box, dest: pi4-0005.fritz.box }
   - { src: kobol.fritz.box, dest: pi4-0006.fritz.box }
+  - { src: kobol.fritz.box, dest: pi4-0007.fritz.box }
 
   - { src: caprica.fritz.box, dest: pi4-0002.fritz.box }
   - { src: caprica.fritz.box, dest: pi5-0004.fritz.box }
   - { src: caprica.fritz.box, dest: pi4-0005.fritz.box }
   - { src: caprica.fritz.box, dest: pi4-0006.fritz.box }
+  - { src: caprica.fritz.box, dest: pi4-0007.fritz.box }
 
   # DigitalOcean
   - { src: picon.fritz.box, dest: 164.90.238.181 }
