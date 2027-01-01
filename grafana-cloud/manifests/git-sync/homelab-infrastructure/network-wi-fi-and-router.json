@@ -5029,7 +5029,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "min by (probe) (probe_success{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"} or probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"})",
+                        "expr": "min by (probe) (probe_success{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"} or probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.20:53\"})",
                         "instant": true,
                         "legendFormat": "{{probe}}",
                         "range": false
@@ -5044,7 +5044,7 @@
               "transformations": []
             }
           },
-          "description": "Result of the last blackbox probe from another Pi. HTTP opens the admin page by host name and by both IP addresses: cable (192.168.178.40) and Wi-Fi (192.168.178.22). DNS blocking asks Pi-hole on the cable IP for a blocked domain and expects 0.0.0.0. No data means that the exporter or its host is down.",
+          "description": "Result of the last blackbox probe from another Pi. HTTP opens the admin page by host name and by both IP addresses: cable (192.168.178.20) and Wi-Fi (192.168.178.22). DNS blocking asks Pi-hole on the cable IP for a blocked domain and expects 0.0.0.0. No data means that the exporter or its host is down.",
           "id": 301,
           "links": [],
           "title": "Pi-hole Probe Status",
@@ -5178,7 +5178,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "avg by (probe) (avg_over_time(probe_success{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"}[$__range]) or avg_over_time(probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}[$__range]))",
+                        "expr": "avg by (probe) (avg_over_time(probe_success{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"}[$__range]) or avg_over_time(probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.20:53\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{probe}}",
                         "range": false
@@ -5193,7 +5193,7 @@
               "transformations": []
             }
           },
-          "description": "Share of successful probes in the selected time range. Times without probe results (exporter or its host down) are not counted. DNS counts the cable IP (192.168.178.40) only.",
+          "description": "Share of successful probes in the selected time range. Times without probe results (exporter or its host down) are not counted. DNS counts the cable IP (192.168.178.20) only.",
           "id": 302,
           "links": [],
           "title": "Pi-hole Uptime",
@@ -5317,7 +5317,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "avg by (probe) (avg_over_time(probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"}[$__range]) or avg_over_time(probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}[$__range]))",
+                        "expr": "avg by (probe) (avg_over_time(probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=~\"http-.+\"}[$__range]) or avg_over_time(probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.20:53\"}[$__range]))",
                         "instant": true,
                         "legendFormat": "{{probe}}",
                         "range": false
@@ -5332,7 +5332,7 @@
               "transformations": []
             }
           },
-          "description": "Average probe duration in the selected time range. Failed probes are included: a timeout raises the average, a refused connection lowers it. DNS counts the cable IP (192.168.178.40) only.",
+          "description": "Average probe duration in the selected time range. Failed probes are included: a timeout raises the average, a refused connection lowers it. DNS counts the cable IP (192.168.178.20) only.",
           "id": 303,
           "links": [],
           "title": "Pi-hole Avg Response Time",
@@ -8358,7 +8358,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}",
+                        "expr": "probe_duration_seconds{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.20:53\"}",
                         "legendFormat": "{{probe}}",
                         "range": true
                       },
@@ -8374,7 +8374,7 @@
               "transformations": []
             }
           },
-          "description": "Durations of the DNS probes (dns-ip) against the cable IP (192.168.178.40) as a heatmap over time.",
+          "description": "Durations of the DNS probes (dns-ip) against the cable IP (192.168.178.20) as a heatmap over time.",
           "id": 308,
           "links": [],
           "title": "Pi-hole DNS Response Time Distribution (by cable IP)",
@@ -9282,7 +9282,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.40:53\"}",
+                        "expr": "probe_success{job=\"integrations/blackbox-exporter\", probe=\"dns-ip\", target=\"192.168.178.20:53\"}",
                         "legendFormat": "{{target}}",
                         "range": true
                       },
@@ -9298,7 +9298,7 @@
               "transformations": []
             }
           },
-          "description": "Success/failure of the DNS probes (dns-ip) against the cable IP (192.168.178.40).",
+          "description": "Success/failure of the DNS probes (dns-ip) against the cable IP (192.168.178.20).",
           "id": 309,
           "links": [],
           "title": "Pi-hole DNS Probe Result (by cable IP)",
@@ -10382,7 +10382,7 @@
               "transformations": []
             }
           },
-          "description": "Durations of the HTTP probes by cable IP address (192.168.178.40), as a heatmap over time.",
+          "description": "Durations of the HTTP probes by cable IP address (192.168.178.20), as a heatmap over time.",
           "id": 307,
           "links": [],
           "title": "Pi-hole Response Time Distribution (by cable IP)",
@@ -10649,7 +10649,7 @@
               "transformations": []
             }
           },
-          "description": "Number of HTTP probes by cable IP address (192.168.178.40) per status code class.",
+          "description": "Number of HTTP probes by cable IP address (192.168.178.20) per status code class.",
           "id": 306,
           "links": [],
           "title": "Pi-hole HTTP Status Codes (by cable IP)",

@@ -30,7 +30,7 @@ Alloy ships the lines as job `integrations/pihole-queries` with `service_name="p
 
 ## Verifying
 
-On `pi4-0002.fritz.box`:
+On `rpi5.fritz.box`:
 
 ```bash
 curl -s localhost:9617/metrics | grep ^pihole_
@@ -38,7 +38,7 @@ ls -l /opt/pihole/logs/
 sudo -u alloy head -1 /opt/pihole/logs/pihole.log
 ```
 
-In Grafana Explore: `up{job="integrations/pihole-exporter"}` is `1` for `pi4-0002` only, and `{job="integrations/pihole-queries"}` returns lines. The [network dashboard](https://sommerfeldio.grafana.net/d/000000013) shows both in its tab "Pi-hole DNS".
+In Grafana Explore: `up{job="integrations/pihole-exporter"}` is `1` for `rpi5` only, and `{job="integrations/pihole-queries"}` returns lines. The [network dashboard](https://sommerfeldio.grafana.net/d/000000013) shows both in its tab "Pi-hole DNS".
 
 ## Default Variables
 

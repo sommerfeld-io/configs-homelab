@@ -90,10 +90,10 @@ tasks:
     desc: *ssh-connect-desc
     cmds: *ssh-connect-cmd
 
-  ssh:connect:pi5-0004:
+  ssh:connect:rpi5:
     vars:
       USER: sebastian
-      HOST: pi5-0004.fritz.box
+      HOST: rpi5.fritz.box
     desc: *ssh-connect-desc
     cmds: *ssh-connect-cmd
 

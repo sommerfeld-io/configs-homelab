@@ -6,19 +6,19 @@ The Raspberry Pi fleet consists of multiple Raspberry Pi devices that serve as l
 
 The Raspberry Pi fleet consists of multiple Raspberry Pi devices that handle dedicated roles. Each Pi is configured through automated Ansible playbooks to ensure consistent deployment and management across the entire fleet. No Pi has password-less SSH connections configured so they cannot easily connect to any other node.
 
-| Name         | Model    | RAM | Main Storage  | Role                             |
-| ------------ | -------- | --- | ------------- | -------------------------------- |
-| `pi4-0005`   | RasPi 4B | 8GB | 32GB microSD  | -                                |
-| `pi4-0002`   | RasPi 4B | 8GB | 64GB microSD  | Pi-hole, FRITZ!Box exporter      |
-| `pi4-0006`   | RasPi 4B | 8GB | 32GB microSD  | -                                |
-| `pi4-0007`   | RasPi 4B | 8GB | 64GB microSD  | -                                |
-| `pi5-0004`   | RasPi 5  | 8GB | 128GB microSD | Blackbox exporter (Pi-hole)      |
+| Name       | Model    | RAM | Main Storage  | Role                                           |
+| ---------- | -------- | --- | ------------- | ---------------------------------------------- |
+| `pi4-0005` | RasPi 4B | 8GB | 32GB microSD  | -                                              |
+| `pi4-0002` | RasPi 4B | 8GB | 64GB microSD  | -                                              |
+| `pi4-0006` | RasPi 4B | 8GB | 32GB microSD  | -                                              |
+| `pi4-0007` | RasPi 4B | 8GB | 64GB microSD  | -                                              |
+| `rpi5`     | RasPi 5  | 8GB | 128GB microSD | Pi-hole, FRITZ!Box exporter, Blackbox exporter |
 
-Workstations and Raspberry Pi nodes are organized in a "DeskPi RackMate T0", a compact 10-inch rack system. This setup keeps all devices securely mounted and easily accessible. The `pi5-0004` sits on top of the rack, the other Raspberry Pi nodes are mounted inside it.
+Workstations and Raspberry Pi nodes are organized in a "DeskPi RackMate T0", a compact 10-inch rack system. This setup keeps all devices securely mounted and easily accessible. The `rpi5` sits on top of the rack, the other Raspberry Pi nodes are mounted inside it.
 
 ```ditaa
                      +-------------------------+
-                     |        pi5-0004         |
+                     |          rpi5           |
 +-------------+      +------------+------------+      +-------------+
 |  SSD 120GB  +------+  pi4-0006  |  pi4-0005  +------+  SSD 240GB  |
 +-------------+      +------------+------------+      +-------------+

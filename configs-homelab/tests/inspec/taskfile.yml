@@ -127,10 +127,10 @@ tasks:
           HOST: '{{ .HOST }}'
           PROFILE: '{{ .ITEM }}'
 
-  run:pi5-0004:
+  run:rpi5:
     desc: *inspec-run-desc
     vars:
-      HOST: pi5-0004.fritz.box
+      HOST: rpi5.fritz.box
     cmds:
       - for: ['raspi-baseline']
         task: internal:run-profile

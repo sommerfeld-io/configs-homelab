@@ -458,7 +458,7 @@ prometheus.relabel "integrations_ollama" {
 }
 
 /*
- * FRITZ!Box cable-modem metrics - only scraped on pi4-0002, where the exporter runs.
+ * FRITZ!Box cable-modem metrics - only scraped on rpi5, where the exporter runs.
  * On other nodes, the target simply shows up=0; no Alloy errors.
  */
 discovery.relabel "integrations_fritz_box_exporter" {
@@ -539,9 +539,12 @@ prometheus.scrape "integrations_pihole_exporter" {
 
 /*
  * Blackbox probes of Pi-hole - blackbox-exporter runs on one Pi (raspi/blackbox-exporter
- * role), not on the Pi-hole host. Docker discovery finds the container by name, so
+ * role), the same one as Pi-hole. Docker discovery finds the container by name, so
  * only the host that runs it scrapes it. On every other host the target list is
  * empty: no scrape, no up=0.
+ *
+ * TODO: the probe http-ip still uses the Wi-Fi address of pi4-0002, where Pi-hole ran
+ * before. Change it to the Wi-Fi address of rpi5.
  */
 discovery.docker "blackbox_exporter" {
 	host = "unix:///var/run/docker.sock"
@@ -589,12 +592,12 @@ discovery.relabel "blackbox_pihole_http_name" {
 
 	rule {
 		target_label = "__param_target"
-		replacement  = "http://pi4-0002.fritz.box/admin/"
+		replacement  = "http://rpi5.fritz.box/admin/"
 	}
 
 	rule {
 		target_label = "target"
-		replacement  = "http://pi4-0002.fritz.box/admin/"
+		replacement  = "http://rpi5.fritz.box/admin/"
 	}
 
 	rule {
@@ -614,12 +617,12 @@ discovery.relabel "blackbox_pihole_http_ip_cable" {
 
 	rule {
 		target_label = "__param_target"
-		replacement  = "http://192.168.178.40/admin/"
+		replacement  = "http://192.168.178.20/admin/"
 	}
 
 	rule {
 		target_label = "target"
-		replacement  = "http://192.168.178.40/admin/"
+		replacement  = "http://192.168.178.20/admin/"
 	}
 
 	rule {
@@ -628,7 +631,7 @@ discovery.relabel "blackbox_pihole_http_ip_cable" {
 	}
 }
 
-// The old Wi-Fi IP of the same node. HTTP only: DNS is probed on the cable IP.
+// The Wi-Fi IP of the same node. HTTP only: DNS is probed on the cable IP.
 discovery.relabel "blackbox_pihole_http_ip" {
 	targets = discovery.relabel.blackbox_exporter.output
 
@@ -663,12 +666,12 @@ discovery.relabel "blackbox_pihole_dns_ip" {
 
 	rule {
 		target_label = "__param_target"
-		replacement  = "192.168.178.40:53"
+		replacement  = "192.168.178.20:53"
 	}
 
 	rule {
 		target_label = "target"
-		replacement  = "192.168.178.40:53"
+		replacement  = "192.168.178.20:53"
 	}
 
 	rule {

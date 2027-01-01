@@ -28,7 +28,7 @@ Infrastructure-as-Code (IaC) repository managing homelab workstations, servers, 
 - Docs: [docs/](../docs/) rendered with MkDocs (Material theme)
 - Ansible roles live in `configs-homelab/ansible/roles/ansible-roles-collection/` (git submodule)
 - Encrypted secrets: `configs-homelab/ansible/vars/vault.yml`, `configs-homelab/ansible/vars/grafana-vault.yml` (Ansible Vault)
-- Target nodes: `*.fritz.box` workstations and `pi*.fritz.box` Raspberry Pi nodes
+- Target nodes: `*.fritz.box` workstations and `pi*.fritz.box` and `rpi5.fritz.box` Raspberry Pi nodes
 
 ## Key Commands
 

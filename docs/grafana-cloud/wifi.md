@@ -20,12 +20,12 @@ The default time range is the last 2 days, so a problem in one tab can be compar
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}, "theme": "base", "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px", "primaryColor": "#dbe9f4", "primaryTextColor": "#1b1b1b", "primaryBorderColor": "#5b8db8", "lineColor": "#8a8a8a", "clusterBkg": "#f4f4f4", "clusterBorder": "#8a8a8a", "titleColor": "#1b1b1b", "edgeLabelBackground": "#ffffff"}}}%%
 flowchart TB
     subgraph sources["Exporters"]
-        fritz["FRITZ!Box exporter<br/>on pi4-0002"]
-        blackbox["Blackbox exporter<br/>on pi5-0004"]
+        fritz["FRITZ!Box exporter<br/>on rpi5"]
+        blackbox["Blackbox exporter<br/>on rpi5"]
         node["node_exporter wifi<br/>on every node"]
-        cadvisor["cAdvisor<br/>on pi4-0002"]
-        pihole["pihole-exporter<br/>on pi4-0002"]
-        logs["Pi-hole logs<br/>on pi4-0002"]
+        cadvisor["cAdvisor<br/>on rpi5"]
+        pihole["pihole-exporter<br/>on rpi5"]
+        logs["Pi-hole logs<br/>on rpi5"]
     end
 
     alloy["Grafana Alloy<br/>on each node"]
@@ -63,11 +63,11 @@ flowchart TB
 
 | Series        | Source                                                                                                                                            | Used in                                                                               |
 |---------------|---------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| `gateway_*`   | [FRITZ!Box exporter](../homelab/ansible/roles/raspi/fritz-box-exporter.md) on `pi4-0002`                                                          | Overview, Fritz!Box Status, Fritz!Box Details, Fritz!Box Repeater Status, Pi-hole DNS |
-| `probe_*`     | [Blackbox exporter](../homelab/ansible/roles/raspi/blackbox-exporter.md) on `pi5-0004`, which probes Pi-hole and the repeater                     | Overview, Fritz!Box Repeater Status                                                   |
+| `gateway_*`   | [FRITZ!Box exporter](../homelab/ansible/roles/raspi/fritz-box-exporter.md) on `rpi5`                                                              | Overview, Fritz!Box Status, Fritz!Box Details, Fritz!Box Repeater Status, Pi-hole DNS |
+| `probe_*`     | [Blackbox exporter](../homelab/ansible/roles/raspi/blackbox-exporter.md) on `rpi5`, which probes Pi-hole and the repeater                         | Overview, Fritz!Box Repeater Status                                                   |
 | `node_wifi_*` | node_exporter `wifi` collector in the [Alloy role](../homelab/ansible/roles/grafana-cloud/alloy.md), on every homelab node with a Wi-Fi interface | Wi-Fi                                                                                 |
 | `container_*` | cAdvisor, deployed by the [Exporters role](../homelab/ansible/roles/grafana-cloud/exporters.md)                                                   | Pi-hole Container                                                                     |
-| `pihole_*`    | pihole-exporter on `pi4-0002`, see the [Pi-hole role](../homelab/ansible/roles/raspi/pihole.md)                                                   | Pi-hole DNS                                                                           |
+| `pihole_*`    | pihole-exporter on `rpi5`, see the [Pi-hole role](../homelab/ansible/roles/raspi/pihole.md)                                                       | Pi-hole DNS                                                                           |
 
 Of these series, cloud droplets send only `container_*`. The Pi-hole Container tab selects the container by the name `pihole`.
 
@@ -86,7 +86,9 @@ The dropdown "Prometheus Datasource" at the top applies to the tab "Overview" an
 | Status                    | IP connection, physical link, router model, uptime of the router and of the internet connection; second line: probe status, connection type, availability, response time and outages of the repeater |
 | Pi-hole HTTP & DNS Status | Probe status, uptime and average response time for each probe; HTTP status codes and response times of the HTTP probes                                                                               |
 
-The charts "by cable IP" and the DNS charts show the cable IP `192.168.178.40` of `pi4-0002`. The old Wi-Fi IP `192.168.178.22` appears only in the three tiles at the top of the row. The dashboard [Pi-hole Network Stability](https://sommerfeldio.grafana.net/d/pihole-network-stability) (`grafana-cloud/manifests/git-sync/incidents/pihole-network-stability.json`) is a copy of this tab with extra HTTP charts for the Wi-Fi IP and without the repeater line. A change to these panels must be made in both dashboards.
+The charts "by cable IP" and the DNS charts show the cable IP `192.168.178.20`. The Wi-Fi IP `192.168.178.22` appears only in the three tiles at the top of the row. The dashboard [Pi-hole Network Stability](https://sommerfeldio.grafana.net/d/pihole-network-stability) (`grafana-cloud/manifests/git-sync/incidents/pihole-network-stability.json`) is a copy of this tab with extra HTTP charts for the Wi-Fi IP and without the repeater line. A change to these panels must be made in both dashboards.
+
+The Wi-Fi IP is still the one of `pi4-0002`, where Pi-hole ran before. It must be changed to the Wi-Fi IP of `rpi5` in the Alloy config and in both dashboards.
 
 How to read the Pi-hole probe status is described in the [Pi-hole runbook](../incidents/runbooks/pihole.md).
 

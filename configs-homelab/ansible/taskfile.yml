@@ -72,13 +72,13 @@ tasks:
     cmds: *ansible-cmd
 
   # Run only after the app is verified on the droplet.
-  raspi:fantasy-hockey-cleanup:
-    desc: HOST ONLY | Remove the old fantasy hockey deployment from pi4-0002 (raspi.yml, tag fantasy-hockey-cleanup)
+  cleanup:fantasy-hockey:
+    desc: HOST ONLY | Remove the old fantasy hockey deployment from pi4-0002 (cleanup.yml, tag fantasy-hockey-cleanup)
     cmds:
       - git submodule update --init --recursive --remote
-      # --limit: the other plays in raspi.yml still gather facts, so an unreachable Pi would fail the run.
+      # --limit: the other plays in cleanup.yml still gather facts, so an unreachable Pi would fail the run.
       - >-
-        ansible-playbook "playbooks/raspi.yml" --inventory hosts.yml --ask-become-pass --ask-vault-pass
+        ansible-playbook "playbooks/cleanup.yml" --inventory hosts.yml --ask-become-pass --ask-vault-pass
         --tags fantasy-hockey-cleanup --limit pi4-0002.fritz.box
 
   repositories:
@@ -112,9 +112,9 @@ tasks:
     cmds: &ansible-vault-cmd
       - ansible-vault edit {{ .VAULT_FILE }}
 
-  vault:host_vars:pi4-0002:fritz-box:
+  vault:host_vars:rpi5:fritz-box:
     vars:
-      VAULT_FILE: host_vars/pi4-0002/fritz-box-vault.yml
+      VAULT_FILE: host_vars/rpi5/fritz-box-vault.yml
     desc: *ansible-vault-desc
     cmds: *ansible-vault-cmd
 
